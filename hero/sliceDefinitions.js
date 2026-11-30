@@ -9,7 +9,7 @@
             name: "memory",
             accent: "#82729e",
             depth: "02m",
-            measure: "menhir v0.3.0",
+            measure: "menhir v0.3.21",
             summary: "Long-term memory that keeps its sources.",
             detail: "Built on Neo4j and Graphiti, served over MCP. A background worker extracts entities, relationships and provenance."
         },
@@ -29,8 +29,8 @@
             name: "recall",
             accent: "#c29b58",
             depth: "17m",
-            measure: "up to 4 graph signals",
-            summary: "Similarity finds the candidates. The graph decides the order.",
+            measure: "4 signals beyond similarity",
+            summary: "Search finds candidates. Graph signals and recency rerank them.",
             detail: "Hybrid BM25 and vector search supplies candidates. menhir reranks on signals like graph adjacency and recency."
         },
         {
@@ -40,7 +40,7 @@
             accent: "#8eaed5",
             depth: "25m",
             measure: "blast radius",
-            summary: "Recall that knows your code.",
+            summary: "Memories linked to the files they mention.",
             detail: "Index a project, then ask what a change touches. Pass file_context and memories anchored to that file join the candidates."
         },
         {

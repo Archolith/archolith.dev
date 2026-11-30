@@ -1,5 +1,25 @@
 # Changelog — archolith.dev
 
+## 2026-11-29 — Copy pass and fact sync to menhir 0.3.21
+
+- Facts (checked against the v0.3.21 tag, not the README alone):
+  - Versions 0.3.0/0.3.1 -> 0.3.21 (hero layer, system badge, footer, limitations heading).
+  - Tools 62 -> 70 (`ALL_TOOLS`: 15 ingest + 8 recall + 5 conflict + 42 ops). menhir's README
+    still says 62; resources stay 9.
+  - Erasure limitation rewritten for provenance-based deletion (#423); old text said entities
+    and facts are always left behind.
+  - Install note: `menhir up` stops when no model is reachable, the 92 MB rerank download, and
+    the explorer being off until `MENHIR_EXPLORER_ENABLED=true`. Stack row: graphiti-core
+    0.32.1.post2. Compressed state no longer claims an LLM summary.
+- Copy: removed slogan lines and cute labels ("The broken model", "hard-won", "not just
+  resemblance", "every layer has a job", "The receipts", "your call", "Reach for it when"),
+  cut em-dash asides, and stopped the hero recall card repeating the Ranking heading.
+  "up to 4 graph signals" -> "4 signals beyond similarity" (recency is not a graph signal).
+- Headings: section titles h3 -> h2, subheads h4 -> h3, demo pane titles h5 -> h3, so the
+  outline under the hero h1 no longer skips levels. Styling is by class, so nothing moved.
+- Hero cache key bumped to `20261129a` (sliceDefinitions.js changed). `README.md` content-sync
+  notes now name 0.3.21 and 70 tools.
+
 ## 2026-11-29 — SEO basics: canonical, social cards, structured data, sitemap
 
 - `index.html`, `privacy.html` - Canonical URL on both pages (also covers `/index.html`, which

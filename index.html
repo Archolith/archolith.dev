@@ -53,11 +53,11 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="preload" as="style" href="fonts/fonts.css" onload="this.onload=null;this.rel='stylesheet'">
-<link rel="preload" as="style" href="hero/archolith-hero.css?v=20261101b" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" as="style" href="hero/archolith-hero.css?v=20261129a" onload="this.onload=null;this.rel='stylesheet'">
 <link rel="preload" as="image" href="logos/05-strata-column.svg">
 <noscript>
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="hero/archolith-hero.css?v=20261101b">
+  <link rel="stylesheet" href="hero/archolith-hero.css?v=20261129a">
 </noscript>
 
 <style>
@@ -1420,20 +1420,20 @@ ul { list-style: none; }
      PROBLEM
      ============================================================ -->
 <section class="sec">
-  <span class="sec__num">01 &middot; The broken model</span>
+  <span class="sec__num">01 &middot; The problem</span>
   <div class="problem-grid">
     <div>
-      <h2 class="problem__heading">Every session starts cold. Decisions, preferences, and hard-won project knowledge <em>vanish when the window closes</em>.</h2>
-      <p class="problem__body">Stuffing the context window doesn't scale &mdash; it fills up. Flat markdown files go stale and nobody prunes them. Similarity alone finds text that looks alike without saying how memories relate to each other, so an isolated note can outrank the decision it contradicts. menhir adds the graph to the ranking.</p>
+      <h2 class="problem__heading">Every session starts cold. Decisions, preferences and project knowledge <em>are gone when the window closes</em>.</h2>
+      <p class="problem__body">A bigger context window only postpones the problem, because it still fills up. Flat markdown files go stale and nobody prunes them. Similarity alone finds text that looks alike without saying how memories relate to each other, so an isolated note can outrank the decision it contradicts. menhir adds the graph to the ranking.</p>
     </div>
     <div class="stats">
       <div class="stats__cell">
-        <div class="stats__num">62</div>
-        <div class="stats__label">MCP tools shipped</div>
+        <div class="stats__num">70</div>
+        <div class="stats__label">MCP tools</div>
       </div>
       <div class="stats__cell">
         <div class="stats__num">4</div>
-        <div class="stats__label">max recall signals beyond similarity</div>
+        <div class="stats__label">ranking signals beyond similarity</div>
       </div>
       <div class="stats__cell">
         <div class="stats__num">9</div>
@@ -1452,7 +1452,7 @@ ul { list-style: none; }
      ============================================================ -->
 <section class="sec" id="mechanism">
   <span class="sec__num">02 &middot; How a memory moves</span>
-  <h3 class="sec__title">A graph that ranks by relationship, not just resemblance.</h3>
+  <h2 class="sec__title">What happens after add_memory.</h2>
   <div class="seq">
     <div class="seq__row">
       <span class="seq__step">01 &middot; ingest</span>
@@ -1492,11 +1492,11 @@ ul { list-style: none; }
      ============================================================ -->
 <section class="sec" id="lifecycle">
   <span class="sec__num">03 &middot; Lifecycle</span>
-  <h3 class="sec__title">Inactive memories compress. Automatic expiry is off.</h3>
+  <h2 class="sec__title">Inactive memories compress. Automatic expiry is off.</h2>
   <div class="life">
     <div class="life__cell">
       <span class="life__state">Session</span>
-      <div class="life__body">Scoped to one conversation. It gets promoted to persistent only if it builds enough connections to memories that already stuck around.</div>
+      <div class="life__body">Scoped to one conversation. It becomes persistent only once it connects to enough memories that are already persistent.</div>
       <span class="life__arrow">promote &rarr;</span>
     </div>
     <div class="life__cell">
@@ -1506,16 +1506,16 @@ ul { list-style: none; }
     </div>
     <div class="life__cell">
       <span class="life__state">Compressed</span>
-      <div class="life__body">Content swapped for an LLM summary once it stops being accessed. It can be rehydrated when new context arrives.</div>
-      <span class="life__arrow">your call &rarr;</span>
+      <div class="life__body">Content is compressed once it stops being accessed. It can be rehydrated when new context arrives.</div>
+      <span class="life__arrow">operator &rarr;</span>
     </div>
     <div class="life__cell life__cell--end">
       <span class="life__state">Deleted</span>
-      <div class="life__body">Only when an operator asks. Automatic expiry is disabled until a safe policy is validated, so decay favors keeping memories. See <a href="#limitations">known limitations</a> for what erasure leaves behind.</div>
+      <div class="life__body">Only when an operator asks. Automatic expiry is disabled until a safe policy is validated, so decay favors keeping memories. See <a href="#limitations">known limitations</a> for what erasure can leave behind.</div>
       <span class="life__arrow">manual only</span>
     </div>
   </div>
-  <p class="life__note">Contradictions get flagged instead of quietly coexisting, and they stay visible until they are resolved. Daily maintenance handles consolidation and compression.</p>
+  <p class="life__note">Contradictions are flagged and stay visible until someone resolves them. Daily maintenance handles consolidation and compression.</p>
 </section>
 
 <!-- ============================================================
@@ -1523,7 +1523,7 @@ ul { list-style: none; }
      ============================================================ -->
 <section class="sec" id="ranking">
   <span class="sec__num">04 &middot; Ranking</span>
-  <h3 class="sec__title">Similarity finds the candidates. The graph decides the order.</h3>
+  <h2 class="sec__title">Similarity finds the candidates. The graph decides the order.</h2>
   <div class="formula">relevance = similarity + <b>&alpha;</b>&times;adjacency + <b>&beta;</b>&times;recency + <b>&gamma;</b>&times;prominence + <b>&delta;</b>&times;conflict</div>
   <div class="table-wrap">
     <table class="gtable">
@@ -1538,11 +1538,11 @@ ul { list-style: none; }
       </tbody>
     </table>
   </div>
-  <h4 class="subhead">Five presets shift the weights</h4>
+  <h3 class="subhead">Five presets shift the weights</h3>
   <div class="table-wrap">
     <table class="gtable">
       <thead>
-        <tr><th>Preset</th><th>Reach for it when</th><th>Weighting</th></tr>
+        <tr><th>Preset</th><th>Use it for</th><th>Weighting</th></tr>
       </thead>
       <tbody>
         <tr><td class="key">knowledge</td><td>General recall and Q&amp;A. The default.</td><td>adjacency 0.2, recency 0.1</td></tr>
@@ -1553,7 +1553,7 @@ ul { list-style: none; }
       </tbody>
     </table>
   </div>
-  <p class="life__note">Index the project with <code>ingest_project</code>, then pass <code>file_context</code> to any recall and memories anchored to that file &mdash; and to its import neighborhood &mdash; join the candidate pool, whether or not the query text has anything to do with the code.</p>
+  <p class="life__note">Index the project with <code>ingest_project</code>, then pass <code>file_context</code> to any recall and memories anchored to that file, or to the files it imports, join the candidate pool, whether or not the query text has anything to do with the code.</p>
 </section>
 
 <!-- ============================================================
@@ -1561,15 +1561,15 @@ ul { list-style: none; }
      ============================================================ -->
 <section class="sec" id="system">
   <span class="sec__num">05 &middot; The system</span>
-  <h3 class="sec__title">Five layers, one service &mdash; every layer has a job.</h3>
+  <h2 class="sec__title">Five layers in one service.</h2>
   <div class="stack">
     <div class="slab slab--primary">
       <div class="slab__id">
         memory
-        <span class="slab__badge slab__badge--stable">v0.3.1</span>
+        <span class="slab__badge slab__badge--stable">v0.3.21</span>
         <span class="slab__name">The store</span>
       </div>
-      <div class="slab__body">Graph-based long-term memory for AI agents, built on Neo4j and Graphiti and served over MCP. Memories are entities with relationships, and writing one never blocks the agent: extraction happens in the background. Apache-2.0, self-hosted, 62 tools and 9 resources.</div>
+      <div class="slab__body">Graph-based long-term memory for AI agents, built on Neo4j and Graphiti and served over MCP. Memories are entities with relationships, and writing one never blocks the agent: extraction happens in the background. Apache-2.0, self-hosted, 70 tools and 9 resources.</div>
       <div class="slab__io">
         <div class="slab__io-label">Owns</div>
         <ul>
@@ -1615,7 +1615,7 @@ ul { list-style: none; }
     <div class="slab">
       <div class="slab__id">
         code graph
-        <span class="slab__name">The map</span>
+        <span class="slab__name">The codebase</span>
       </div>
       <div class="slab__body">Index a project and its structure lands in the same database, so recall is code-aware and any file change comes with a blast radius.</div>
       <div class="slab__io">
@@ -1631,7 +1631,7 @@ ul { list-style: none; }
     <div class="slab">
       <div class="slab__id">
         provenance
-        <span class="slab__name">The receipts</span>
+        <span class="slab__name">The sources</span>
       </div>
       <div class="slab__body"><code>get_provenance</code> expands a memory or derived value into its source episodes, any attached evidence and its code anchors. Stored text is not treated as equally authoritative: candidates wait for human approval, promoted memory is operator-designated, and superseded memories drop out of current recall by default.</div>
       <div class="slab__io">
@@ -1652,7 +1652,7 @@ ul { list-style: none; }
      ============================================================ -->
 <section class="sec demo-section" id="demo">
   <span class="sec__num">06 &middot; Side-by-side</span>
-  <h3 class="sec__title">The same question, asked on session six.</h3>
+  <h2 class="sec__title">The same question, asked on session six.</h2>
   <div class="demo-frame">
     <div class="demo-frame__bar">
       <div class="demo-frame__dots">
@@ -1665,7 +1665,7 @@ ul { list-style: none; }
     </div>
     <div class="demo-grid">
       <div class="demo-pane">
-        <h5 class="demo-pane__title">A &middot; Cold start <span class="demo-pane__badge">no memory</span></h5>
+        <h3 class="demo-pane__title">A &middot; Cold start <span class="demo-pane__badge">no memory</span></h3>
         <div class="demo-meter"><span>prior sessions visible</span><b>0</b></div>
         <div class="demo-meter"><span>recall signals</span><b>none</b></div>
         <div class="demo-meter"><span>code graph</span><b>unavailable</b></div>
@@ -1673,17 +1673,17 @@ ul { list-style: none; }
           <span style="height:8%"></span><span style="height:8%"></span><span style="height:8%"></span><span style="height:8%"></span>
           <span style="height:8%"></span><span style="height:8%"></span><span style="height:8%"></span><span style="height:8%"></span>
         </div>
-        <div class="demo-output">// assistant &rarr; I don't have context on that decision. Can you point me at the file and explain what the retry wrapper did? &mdash; user re-explains prior work by hand.</div>
+        <div class="demo-output">// assistant &rarr; I don't have context on that decision. Can you point me at the file and explain what the retry wrapper did? (The user re-explains prior work by hand.)</div>
       </div>
       <div class="demo-pane demo-pane--proxy">
-        <h5 class="demo-pane__title">B &middot; With menhir <span class="demo-pane__badge">graph recall</span></h5>
+        <h3 class="demo-pane__title">B &middot; With menhir <span class="demo-pane__badge">graph recall</span></h3>
         <div class="demo-meter demo-meter--good"><span>prior sessions visible</span><b>all persistent</b></div>
         <div class="demo-meter demo-meter--good"><span>recall signals</span><b>up to 4 <span class="delta">beyond similarity</span></b></div>
         <div class="demo-meter demo-meter--good"><span>code graph</span><b>anchored</b></div>
         <div class="demo-bars demo-bars--flat">
           <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
         </div>
-        <div class="demo-output">// assistant &rarr; It was dropped in favor of upstream backoff &mdash; that decision is anchored to SessionCache.java and connects to two later memories about 429 handling. Related tests: SessionCacheTest.</div>
+        <div class="demo-output">// assistant &rarr; It was dropped in favor of upstream backoff. That decision is anchored to SessionCache.java and connects to two later memories about 429 handling. Related tests: SessionCacheTest.</div>
       </div>
     </div>
   </div>
@@ -1695,7 +1695,7 @@ ul { list-style: none; }
      ============================================================ -->
 <section class="sec" id="tools">
   <span class="sec__num">07 &middot; Surface</span>
-  <h3 class="sec__title">62 tools and 9 resources, all over MCP.</h3>
+  <h2 class="sec__title">70 tools and 9 resources, all over MCP.</h2>
   <div class="tools">
     <div class="tools__group">
       <span class="tools__label">Ingestion</span>
@@ -1763,7 +1763,7 @@ ul { list-style: none; }
      ============================================================ -->
 <section class="sec" id="install">
   <span class="sec__num">08 &middot; Install</span>
-  <h3 class="sec__title">Self-hosted. Neo4j, an LLM backend, and your MCP client.</h3>
+  <h2 class="sec__title">Self-hosted. Neo4j, an LLM backend, and your MCP client.</h2>
   <div class="install-split">
     <div class="install-split__col">
       <span class="install-split__label">Install and run</span>
@@ -1787,21 +1787,21 @@ ul { list-style: none; }
 }</div>
     </div>
   </div>
-  <p class="install-note">The first run starts the bundled Neo4j in Docker, creates <code>~/.menhir/.env</code> and asks for your <code>OPENAI_API_KEY</code>. Add it and run the command again. menhir then serves on <code>:8100</code>, with the graph at <code>/explorer</code>.</p>
+  <p class="install-note">The first run starts the bundled Neo4j in Docker, creates <code>~/.menhir/.env</code> and stops if no model is reachable. Add your <code>OPENAI_API_KEY</code> to that file and run the command again. menhir then serves on <code>:8100</code>. On first start it downloads a 92&nbsp;MB rerank model, and the graph explorer at <code>/explorer</code> is off until you set <code>MENHIR_EXPLORER_ENABLED=true</code>.</p>
   <p class="install-note">menhir is a long-lived server. It holds the Neo4j pool, the background enrichment queue, and the maintenance scheduler, so you start it once and each client launches a small stdio bridge to it. Use the Python that menhir is installed in, or its absolute path. Requires Python 3.12+. Without Docker, skip <code>--compose-neo4j</code> and point <code>.env</code> at a Neo4j 5.26+ with APOC. <code>menhir check</code> and <code>menhir diagnostics</code> cover preflight, <code>menhir console</code> is the interactive shell. Upgrading from 0.2.3 or earlier? Install into a fresh virtual environment.</p>
 
   <div class="callout">
-    <strong>Open auth is loopback-only.</strong> With no bearer key configured, the server refuses to bind to <code>0.0.0.0</code>, <code>::</code>, or any LAN address. Four key tiers &mdash; readonly, agent, operator, and the general API key &mdash; decide which tools a client can reach. The remote no-auth override exists, and it is meant for isolated lab networks and nothing else. Once any key is configured, pass one in the client's <code>env</code>; <code>MENHIR_AGENT_KEY</code> is the tier meant for automated clients.
+    <strong>Open auth is loopback-only.</strong> With no bearer key configured, the server refuses to bind to <code>0.0.0.0</code>, <code>::</code>, or any LAN address. Four key tiers (readonly, agent, operator and the general API key) decide which tools a client can reach. A remote no-auth override exists for isolated lab networks only. Once any key is configured, pass one in the client's <code>env</code>; <code>MENHIR_AGENT_KEY</code> is the tier meant for automated clients.
   </div>
 
-  <h4 class="subhead" id="limitations">Known limitations in 0.3.1</h4>
+  <h3 class="subhead" id="limitations">Known limitations in 0.3.21</h3>
   <div class="table-wrap">
     <table class="gtable">
       <thead>
         <tr><th>Limitation</th><th>What it means</th></tr>
       </thead>
       <tbody>
-        <tr><td class="key"><a href="https://github.com/Archolith/menhir/issues/417">Erasure</a></td><td>Deleting a memory leaves behind the entities and fact edges extracted from it, and they can restate the erased content. To remove everything, delete the whole namespace.</td></tr>
+        <tr><td class="key"><a href="https://github.com/Archolith/menhir/issues/423">Erasure</a></td><td>Deleting a memory also removes the entities and facts only it supports, and re-derives shared ones. Older data with no recorded provenance is left in place, and nothing yet checks that re-derived text does not paraphrase the erased memory.</td></tr>
         <tr><td class="key"><a href="https://github.com/Archolith/menhir/issues/411">Scalar values</a></td><td>The source checks on duration, frequency, weekday, status and boolean values are English patterns. They can miss a true fact, and they confirm the words are present, not who they are about. Values stored before 0.3.1 are not rechecked.</td></tr>
         <tr><td class="key">Supported setup</td><td>One operator, with clients on the local stdio bridge.</td></tr>
       </tbody>
@@ -1809,12 +1809,12 @@ ul { list-style: none; }
   </div>
   <p class="install-note">Details are in the <a href="https://github.com/Archolith/menhir#known-limitations">menhir README</a>.</p>
 
-  <h4 class="subhead">Docker test stack</h4>
+  <h3 class="subhead">Docker test stack</h3>
   <p class="install-note">A disposable check for an already built image, not an install path. The image does not build from a plain clone, so load or tag a verified image as <code>menhir:test</code> first, and set <code>OPENAI_API_KEY</code> and <code>MENHIR_OPERATOR_KEY</code> in <code>deploy/.env.deploy</code>. Do not point it at a graph you want to keep.</p>
   <div class="quickstart"><span class="prompt">$</span> <span class="cmd">cp deploy/.env.deploy.example deploy/.env.deploy</span>
 <span class="prompt">$</span> <span class="cmd">docker compose -f deploy/docker-compose.full.yml up -d</span>
 <span class="prompt">$</span> <span class="cmd">curl -fsS http://127.0.0.1:8099/api/health</span></div>
-  <p class="install-note">Two details matter in Docker. The code graph records absolute paths as it scans, so a containerized server indexes container paths while your client reports host paths &mdash; <code>file_context</code> and <code>blast_radius</code> only line up if you mount your code at an identical path. And a local LLM on the host is not at <code>127.0.0.1</code> from inside the container, so point <code>LOCAL_LLM_BASE_URL</code> at <code>host.docker.internal</code>.</p>
+  <p class="install-note">Two details matter in Docker. The code graph records absolute paths as it scans, so a containerized server indexes container paths while your client reports host paths. <code>file_context</code> and <code>blast_radius</code> only line up if you mount your code at an identical path. A local LLM on the host is also not at <code>127.0.0.1</code> from inside the container, so point <code>LOCAL_LLM_BASE_URL</code> at <code>host.docker.internal</code>.</p>
 </section>
 
 <!-- ============================================================
@@ -1822,7 +1822,7 @@ ul { list-style: none; }
      ============================================================ -->
 <section class="sec" id="stack">
   <span class="sec__num">09 &middot; Stack</span>
-  <h3 class="sec__title">What it runs on.</h3>
+  <h2 class="sec__title">What it runs on.</h2>
   <div class="table-wrap">
     <table class="gtable">
       <thead>
@@ -1831,12 +1831,12 @@ ul { list-style: none; }
       <tbody>
         <tr><td class="key">Language</td><td>Python 3.12+</td></tr>
         <tr><td class="key">Graph database</td><td>Neo4j 5.26+ with APOC</td></tr>
-        <tr><td class="key">Graph memory framework</td><td>archolith-graphiti-core 0.31.2.post1 (Graphiti fork)</td></tr>
+        <tr><td class="key">Graph memory framework</td><td>archolith-graphiti-core 0.32.1.post2 (Graphiti fork)</td></tr>
         <tr><td class="key">LLM backends</td><td>OpenAI, or any OpenAI-compatible server such as llama.cpp</td></tr>
         <tr><td class="key">Embeddings</td><td>Local or OpenAI, configurable</td></tr>
         <tr><td class="key">Protocol</td><td>Model Context Protocol, through the local stdio bridge or HTTP at /mcp-http</td></tr>
         <tr><td class="key">Observability</td><td>SQLite sidecar, optional Langfuse tracing</td></tr>
-        <tr><td class="key">Visualization</td><td>FastAPI explorer with Cytoscape.js, mounted at /explorer</td></tr>
+        <tr><td class="key">Visualization</td><td>FastAPI explorer with Cytoscape.js at /explorer, off by default</td></tr>
         <tr><td class="key">License</td><td>Apache-2.0</td></tr>
       </tbody>
     </table>
@@ -1852,12 +1852,12 @@ ul { list-style: none; }
 <footer class="footer">
   <div>
     <div class="footer__brand">ARCHOLITH</div>
-    <p class="footer__tagline">Self-hosted agent memory that shows its sources. Recall carries across sessions, the code graph comes along with it, and what goes inactive gets compressed.</p>
+    <p class="footer__tagline">Self-hosted agent memory that shows its sources, served over MCP.</p>
   </div>
   <div>
     <h5>menhir</h5>
     <ul>
-      <li><a href="https://github.com/Archolith/menhir">Source</a> <span style="color:var(--ink-mute)">&middot; v0.3.1</span></li>
+      <li><a href="https://github.com/Archolith/menhir">Source</a> <span style="color:var(--ink-mute)">&middot; v0.3.21</span></li>
       <li><a href="https://pypi.org/project/archolith-menhir/">PyPI</a></li>
       <li><a href="https://github.com/Archolith/menhir/blob/main/CHANGELOG.md">Changelog</a></li>
       <li><a href="https://github.com/Archolith/menhir/issues">Issues</a></li>
@@ -1887,10 +1887,10 @@ ul { list-style: none; }
 <!-- ============================================================
      SCRIPTS
      ============================================================ -->
-<script defer src="hero/sliceDefinitions.js?v=20261101b"></script>
-<script defer src="hero/StrataSlice.js?v=20261101b"></script>
-<script defer src="hero/StrataField.js?v=20261101b"></script>
-<script defer src="hero/ArcholithHero.js?v=20261101b"></script>
+<script defer src="hero/sliceDefinitions.js?v=20261129a"></script>
+<script defer src="hero/StrataSlice.js?v=20261129a"></script>
+<script defer src="hero/StrataField.js?v=20261129a"></script>
+<script defer src="hero/ArcholithHero.js?v=20261129a"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
   /* Hero */

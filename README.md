@@ -17,7 +17,7 @@ No build step. No framework. No dependencies.
 
 ## What the Site Covers
 
-The site covers menhir only (v0.3.0). Other Archolith projects stay off it until they are
+The site covers menhir only (v0.3.21). Other Archolith projects stay off it until they are
 ready. The hero and the system section show the same five menhir layers in the same order:
 memory, typed state, recall, code graph, provenance. Copy says you can check a value, never
 that it is verified, because some scalar kinds are not checked against the source yet.
@@ -25,10 +25,10 @@ that it is verified, because some scalar kinds are not checked against the sourc
 ## Content Sync
 
 Body copy for sections 01-09 is written from [`menhir/README.md`](https://github.com/Archolith/menhir#readme),
-last checked against menhir 0.3.0. When that README changes materially, update the site in
+last checked against menhir 0.3.21. When that README changes materially, update the site in
 the same pass so the two stay aligned. Figures on the page are verified against the menhir
 repo rather than copied from prose: tool count from the tool lists in `menhir.mcp.tools`
-(62 in 0.3.0), resources from `menhir.mcp.resources.RESOURCE_TYPES`, and preset weights from
+(70 in 0.3.21: the `ALL_TOOLS` lists; menhir's own README still says 62), resources from `menhir.mcp.resources.RESOURCE_TYPES`, and preset weights from
 `domain/recall.py`.
 
 ## Install menhir
