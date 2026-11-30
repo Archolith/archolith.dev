@@ -6,6 +6,11 @@
   Caddy serves as a duplicate of `/`), Open Graph and Twitter card tags.
 - `index.html` - JSON-LD `@graph`: Organization (Archolith), WebSite, and SoftwareSourceCode for
   menhir (repo, Python, Apache-2.0, PyPI). No version or ratings, so it cannot drift or overclaim.
+- Deployed `3b5185a` with `scripts/deploy.ps1 -AllowDirty` (untracked `.agent/.gitignore` only): 0 pruned.
+  Live check: both canonicals, og:image and JSON-LD served; robots.txt ends with the `Sitemap:` line
+  after Cloudflare's managed block; googlebot_view flags only few-raw-links.
+- `.agent/architecture.md` - Deployment table names the cth.hosting gateway as the Caddy that
+  serves the site (same `/var/www/html/archolith-dev` path, verified by byte-matching the live files).
 - `og-image.png` - 1200x630 hero screenshot (headless Chromium, dark scheme, reduced motion).
 - `sitemap.xml`, `robots.txt` - Two-URL sitemap; origin robots.txt carries only the `Sitemap:`
   line, because Cloudflare prepends its managed AI-crawler rules to the origin file.

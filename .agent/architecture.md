@@ -166,13 +166,13 @@ The site is served from the yawn VPS via Caddy's built-in `file_server`, not a s
 |------|-------|
 | VPS host | `ARCHOLITH_VPS_HOST` environment variable; never commit the origin IP |
 | VPS files | `/var/www/html/archolith-dev/` (mounted into Caddy at `/srv/static/archolith-dev`) |
-| Caddy block | `archolith.dev` site block in `/srv/yawn/projects/yawn.deploy/Caddyfile` |
-| Caddy container | `yawndeploy-caddy-1` |
-| Compose dir | `/srv/yawn/projects/yawn.deploy/` |
+| Caddy block | `gateway/sites.d/04-archolith.dev.caddy` in cth.hosting (the gateway replaced the yawn.deploy Caddy; its `yawndeploy-caddy-1` is stopped) |
+| Caddy container | cth.hosting gateway (`gateway/compose.yaml`) |
+| Compose dir | cth.hosting `gateway/` |
 | DNS | Cloudflare proxied (orange cloud); A record → VPS IP |
 | TLS | Let's Encrypt auto-provisioned by Caddy; Cloudflare SSL mode: Full (strict) |
 | Cache | Caddy sets `Cache-Control: max-age=604800` on `@assets` (`*.js *.css *.svg *.png *.jpg *.ico`) and `max-age=31536000, immutable` on fonts; `.html` is not in `@assets` and serves `cf-cache-status: DYNAMIC` |
-| Volume mount | Uses existing `/var/www/html:/srv/static:ro` in docker-compose.yml — no separate volume needed |
+| Volume mount | Uses existing `/var/www/html:/srv/static:ro` in the gateway compose file — no separate volume needed |
 
 ### Deploy Workflow
 
