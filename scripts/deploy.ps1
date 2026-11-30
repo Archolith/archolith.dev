@@ -23,6 +23,9 @@ $payloadItems = @(
     "favicon.ico",
     "favicon.svg",
     "favicon-32x32.png",
+    "og-image.png",
+    "robots.txt",
+    "sitemap.xml",
     "fonts",
     "hero",
     "logos"

@@ -1,5 +1,20 @@
 # Changelog — archolith.dev
 
+## 2026-11-29 — SEO basics: canonical, social cards, structured data, sitemap
+
+- `index.html`, `privacy.html` - Canonical URL on both pages (also covers `/index.html`, which
+  Caddy serves as a duplicate of `/`), Open Graph and Twitter card tags.
+- `index.html` - JSON-LD `@graph`: Organization (Archolith), WebSite, and SoftwareSourceCode for
+  menhir (repo, Python, Apache-2.0, PyPI). No version or ratings, so it cannot drift or overclaim.
+- `og-image.png` - 1200x630 hero screenshot (headless Chromium, dark scheme, reduced motion).
+- `sitemap.xml`, `robots.txt` - Two-URL sitemap; origin robots.txt carries only the `Sitemap:`
+  line, because Cloudflare prepends its managed AI-crawler rules to the origin file.
+- `scripts/deploy.ps1`, `README.md` - The three new files are in the deploy payload (the prune
+  step would otherwise delete them).
+- Context: first traffic run (root `.agent/workflows/cloudflare-traffic-analysis/history.md`)
+  found no canonical, sitemap, social tags or structured data, and crawlers asking for
+  `/sitemap.xml`. The hero `<h1>` exists but is injected by JS; left as is.
+
 ## 2026-11-01 — Deployed for menhir 0.3.1; deploy script line-ending fix
 
 Deployed `912219e` to the VPS: `ec973b1` plus a local `.gitattributes` commit that is not on

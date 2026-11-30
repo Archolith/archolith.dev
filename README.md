@@ -62,7 +62,7 @@ Set `ARCHOLITH_VPS_HOST` to the VPS address first. It is kept out of this public
 .\scripts\deploy.ps1
 ```
 
-The script refuses to deploy a dirty working tree unless `-AllowDirty` is passed for an intentional test deploy. It copies `index.html`, `privacy.html`, favicons, fonts, hero assets, and logos to `/var/www/html/archolith-dev/`.
+The script refuses to deploy a dirty working tree unless `-AllowDirty` is passed for an intentional test deploy. It copies `index.html`, `privacy.html`, `robots.txt`, `sitemap.xml`, `og-image.png`, favicons, fonts, hero assets, and logos to `/var/www/html/archolith-dev/`.
 
 Hero JS/CSS references use a date-based `?v=` cache-busting value. Bump that value in `index.html` whenever launch-visible hero assets change.
 
