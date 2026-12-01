@@ -58,22 +58,15 @@
 <main id="main" tabindex="-1">
   <span class="eyebrow">menhir &middot; CLAUDE.md and MEMORY.md</span>
   <h1>Beyond CLAUDE.md and MEMORY.md.</h1>
-  <p class="lede">A <code>CLAUDE.md</code>, <code>AGENTS.md</code> or <code>MEMORY.md</code> file is the simplest memory a coding agent can have: plain text in the repository or your home directory, read at the start of every session. Keep using it. menhir is for what grows past it.</p>
+  <p class="lede">A <code>CLAUDE.md</code>, <code>AGENTS.md</code> or <code>MEMORY.md</code> file is the simplest memory a coding agent can have: plain text in the repository or your home directory, read at the start of every session. It is the right place for standing rules, and menhir doesn't replace it. menhir holds the decisions and history that are too many, or too specific, to load into every session.</p>
 
   <h2>What memory files do well</h2>
-  <ul>
-    <li><strong>Rules that apply every time.</strong> Build commands, code style, "never push to main". These belong in a file the agent always reads.</li>
-    <li><strong>Review in Git.</strong> A change to the file is a diff your team can read and revert.</li>
-    <li><strong>Nothing to run.</strong> No server, no database, no key.</li>
-  </ul>
+  <p>Rules that apply to every session belong in a file the agent always reads: build commands, code style, "never push to main". A change to the file is a Git diff your team can review and revert. And there is nothing to run, since the file needs no server, database or key.</p>
 
   <h2>Where they run out</h2>
-  <ul>
-    <li><strong>Everything is loaded, every time.</strong> The whole file goes into context whether or not it is relevant, so it has to stay short. Decisions about one module crowd out the rules that apply everywhere.</li>
-    <li><strong>No search.</strong> The agent can't ask "what did we decide about retries in the billing client?" It gets what is in the file, or nothing.</li>
-    <li><strong>No history or source.</strong> When a line changes, the old value is gone from the agent's view, and nothing says which session or conversation a line came from.</li>
-    <li><strong>One agent's file.</strong> <code>CLAUDE.md</code> is read by Claude Code; Codex and others read their own files. Keeping them in step is manual.</li>
-  </ul>
+  <p>The whole file goes into context whether or not it is relevant, so it has to stay short. Once it holds decisions about individual modules, those start crowding out the rules that apply everywhere.</p>
+  <p>The agent also can't search it. It can't ask "what did we decide about retries in the billing client?" and get an answer from a file that never recorded it. When a line is edited, the agent loses the old value, and the file doesn't say which session or conversation a line came from.</p>
+  <p>Each agent reads its own file, too. Claude Code reads <code>CLAUDE.md</code> while Codex and other agents read their own, and keeping them in step is up to you.</p>
 
   <h2>What a memory server adds</h2>
   <div class="table-wrap">
@@ -93,12 +86,12 @@
   </div>
 
   <h2>Using both</h2>
-  <p>The two fit together. Keep standing rules in <code>CLAUDE.md</code> or <code>AGENTS.md</code>, and add a short instruction there telling the agent when to use memory: recall before changing code it hasn't seen this session, and store each decision with its reason. For example:</p>
+  <p>Keep standing rules in <code>CLAUDE.md</code> or <code>AGENTS.md</code>, and add a short instruction there telling the agent when to use memory: recall before changing code it hasn't seen this session, and store each decision with its reason. For example:</p>
 <pre><code>## Memory
 - Before editing a file, call recall_memories with file_context set to that path.
 - After a decision, call add_memory with the decision, the reason,
   and the alternative you rejected.</code></pre>
-  <p>Optional hooks for Claude Code, Codex and OpenCode can do part of this for you. A prompt hook keeps user prompts that look like durable decisions (never assistant messages, tool output or full transcripts), and a file-event hook marks memories stale when the files they are anchored to change. Neither is installed unless you turn it on; see the <a href="https://github.com/Archolith/menhir/blob/main/docs/turn-evidence-producers.md">TurnEvidence hook docs</a>.</p>
+  <p>Optional hooks for Claude Code, Codex and OpenCode can do part of this for you. A prompt hook keeps user prompts that look like durable decisions (never assistant messages, tool output or full transcripts), and a file-event hook reports file edits so recall can warn when a memory's file has changed since it was recorded. Neither is installed unless you turn it on; see the <a href="https://github.com/Archolith/menhir/blob/main/docs/turn-evidence-producers.md">TurnEvidence hook docs</a>.</p>
 
   <div class="next">
     <h2>Try it</h2>

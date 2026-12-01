@@ -62,7 +62,7 @@
 
   <h2>Copying memory versus sharing it</h2>
   <p>Importing memory from one assistant into another, for example from ChatGPT into Claude, is a copy taken at one moment. Anything either side learns afterwards drifts apart, and a correction made in one place stays wrong in the other.</p>
-  <p>A shared server has one copy. Every connected agent reads the same memories and writes to the same store, so a correction made anywhere is the current value everywhere. Each memory keeps the source text it came from, so you can see which session or tool recorded it.</p>
+  <p>A shared server has one copy. Every connected agent reads the same memories and writes to the same store, so when one agent corrects a fact, the others see the corrected value on their next recall. Each memory keeps the source text it came from, so you can see which session or tool recorded it.</p>
   <div class="table-wrap">
     <table>
       <thead>
@@ -78,15 +78,12 @@
   </div>
 
   <h2>Which agents can connect</h2>
-  <ul>
-    <li><strong>Claude Code, Codex and OpenCode</strong> start menhir's stdio MCP bridge. The <a href="mcp-memory-server.html">MCP client guide</a> has the config for each.</li>
-    <li><strong>Any other stdio MCP client</strong> uses the same command: <code>python -m menhir.mcp.server</code>.</li>
-    <li><strong>Hermes Agent</strong> uses menhir's memory-provider plugin, with automatic recall and approval-gated writes. See the <a href="hermes-agent-memory.html">Hermes guide</a>.</li>
-    <li><strong>Remote MCP clients</strong> that speak Streamable HTTP can reach a menhir server deployed behind HTTPS with OAuth. The <a href="https://github.com/Archolith/menhir/blob/main/docs/runbooks/oauth-remote-mcp-checklist.md">remote MCP checklist</a> covers the server side; menhir does not publish a list of compatible clients.</li>
-  </ul>
+  <p>Claude Code, Codex and OpenCode each start menhir's stdio MCP bridge; the <a href="mcp-memory-server.html">MCP client guide</a> has the config for each. Any other client that can start a stdio MCP server uses the same command, <code>python -m menhir.mcp.server</code>.</p>
+  <p>Hermes Agent connects through menhir's memory-provider plugin instead, which recalls context automatically and asks you before it writes anything. The <a href="hermes-agent-memory.html">Hermes guide</a> covers setup.</p>
+  <p>Clients that speak Streamable HTTP can also reach a menhir server deployed behind HTTPS with OAuth. The <a href="https://github.com/Archolith/menhir/blob/main/docs/runbooks/oauth-remote-mcp-checklist.md">remote MCP checklist</a> covers the server side. menhir does not publish a list of compatible remote clients.</p>
 
   <h2>Keeping agents apart when you want to</h2>
-  <p>Sharing is the default, not a requirement. Memories carry a namespace, so you can keep one project's notes out of another's recall. A client can be pinned to one namespace on the server with <code>MENHIR_CLIENT_NAMESPACES</code>, and each client can get its own key tier: an automated agent can hold an agent key without the operator tools.</p>
+  <p>You don't have to share everything. Memories carry a namespace, so you can keep one project's notes out of another's recall. A client can be pinned to one namespace on the server with <code>MENHIR_CLIENT_NAMESPACES</code>, Each key carries a tier, so you can give an automated agent an agent key that can't reach the operator tools.</p>
   <p class="meta">Namespaces scope recall; they are not an access boundary. menhir serves one owner and that owner's agents. For memory you would not share with someone, run a separate instance.</p>
 
   <h2>Bringing memory you already have</h2>

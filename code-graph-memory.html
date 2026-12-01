@@ -59,7 +59,7 @@
   <span class="eyebrow">menhir &middot; code-graph memory</span>
   <h1>Memory that knows which files it is about.</h1>
   <p class="lede">menhir indexes your repository into a code graph and stores the agent's memories in the same database. When a memory mentions a file, it is linked to that file. Ask about the code, or plan a change, and the decisions and failures recorded against it come back with the answer.</p>
-  <p>That makes it knowledge graph memory in a literal sense: memories, the entities extracted from them, and the files, symbols and tests of your codebase are nodes in one Neo4j graph, and recall can follow the edges between them.</p>
+  <p>This is knowledge graph memory for a codebase. Memories, the entities extracted from them, and your files, symbols and tests are nodes in one Neo4j graph, so recall can follow a link from a decision to the file it mentions, and from a file to its tests.</p>
 
   <h2>What the code graph covers</h2>
   <p><code>ingest_project</code> indexes files, symbols, imports, calls, tests, endpoints, dependencies and nested projects. A watcher re-checks indexed projects every 30 minutes using file fingerprints. <code>query_structure</code> then answers questions that follow a change through the graph:</p>
@@ -83,7 +83,7 @@
 
   <h2>Where menhir fits, and where it doesn't</h2>
   <p>If what you need is code intelligence alone, a dedicated code-graph server is the better tool today. <a href="https://github.com/DeusData/codebase-memory-mcp">codebase-memory-mcp</a>, for example, ships as a single binary on embedded SQLite, parses far more languages with Tree-sitter, and adds cross-service and runtime-trace edges. menhir needs Neo4j, and its code graph is narrower and slower to notice changes.</p>
-  <p>menhir is built for the other half: what the agent learned while working on the code. Decisions, rejected approaches, incidents and preferences are stored with their sources, kept current as they are corrected, and reviewed before they become trusted. The code graph is there so those memories are found next to the files they are about.</p>
+  <p>menhir is built to keep what the agent learned while working on the code. Decisions, rejected approaches, incidents and preferences are stored with their sources, kept current as they are corrected, and reviewed before they become trusted. The code graph is there so those memories are found next to the files they are about.</p>
   <div class="table-wrap">
     <table>
       <thead>
