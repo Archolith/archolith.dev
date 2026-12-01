@@ -20,6 +20,10 @@ $sshHelper = Join-Path $workspaceRoot "scripts\vps-ssh.ps1"
 $payloadItems = @(
     "index.html",
     "privacy.html",
+    "code-graph-memory.html",
+    "mcp-memory-server.html",
+    "hermes-agent-memory.html",
+    "pages.css",
     "favicon.ico",
     "favicon.svg",
     "favicon-32x32.png",

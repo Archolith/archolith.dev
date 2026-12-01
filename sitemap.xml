@@ -3,7 +3,19 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://archolith.dev/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://archolith.dev/mcp-memory-server.html</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://archolith.dev/hermes-agent-memory.html</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://archolith.dev/code-graph-memory.html</loc>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://archolith.dev/privacy.html</loc>

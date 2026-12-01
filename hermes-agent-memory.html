@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hermes Agent memory provider &mdash; menhir by Archolith</title>
+<meta name="description" content="Use menhir as Hermes Agent's long-term memory: a MemoryProvider plugin with automatic recall, menhir_recall and menhir_status tools, and opt-in writes that need your approval.">
+<link rel="canonical" href="https://archolith.dev/hermes-agent-memory.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Archolith">
+<meta property="og:url" content="https://archolith.dev/hermes-agent-memory.html">
+<meta property="og:title" content="Hermes Agent memory with menhir">
+<meta property="og:description" content="A Hermes MemoryProvider plugin: automatic recall, targeted search, and writes only after you approve them.">
+<meta property="og:image" content="https://archolith.dev/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="preload" as="style" href="fonts/fonts.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript>
+  <link rel="stylesheet" href="fonts/fonts.css">
+</noscript>
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<nav class="nav">
+  <a href="index.html">Archolith</a>
+  <div class="nav__links">
+    <a href="code-graph-memory.html">Code graph</a>
+    <a href="mcp-memory-server.html">MCP clients</a>
+    <a href="hermes-agent-memory.html" aria-current="page">Hermes</a>
+    <a href="https://github.com/Archolith/menhir">GitHub</a>
+  </div>
+</nav>
+<main id="main" tabindex="-1">
+  <span class="eyebrow">menhir &middot; Hermes Agent</span>
+  <h1>Long-term memory for Hermes Agent.</h1>
+  <p class="lede">menhir ships a memory-provider plugin for <a href="https://hermes-agent.nousresearch.com/">Hermes Agent</a>. Relevant context is recalled automatically on each turn, and Hermes gets <code>menhir_recall</code> and <code>menhir_status</code> tools. Writing is off by default, and when you turn it on, every memory waits for your approval.</p>
+  <p>The plugin needs a Hermes version with the <a href="https://hermes-agent.nousresearch.com/docs/developer-guide/memory-provider-plugin">MemoryProvider plugin interface</a>. It has no third-party Python dependencies and does not change the menhir server.</p>
+
+  <h2>1. Start menhir</h2>
+  <p>Install and start menhir as in the <a href="mcp-memory-server.html">setup guide</a>. Hermes talks to its REST API, by default at <code>http://127.0.0.1:8100/api</code>, so the server must be running while you use Hermes.</p>
+
+  <h2>2. Copy the plugin into Hermes</h2>
+  <p>From a checkout of the <a href="https://github.com/Archolith/menhir/tree/main/integrations/hermes/menhir">menhir repository</a>:</p>
+<pre><code>mkdir -p "${HERMES_HOME:-$HOME/.hermes}/plugins"
+cp -R integrations/hermes/menhir "${HERMES_HOME:-$HOME/.hermes}/plugins/menhir"
+hermes plugins list</code></pre>
+  <p><code>menhir</code> should appear as a memory provider. With a named Hermes profile, point <code>HERMES_HOME</code> at that profile for the copy and for every Hermes command.</p>
+
+  <h2>3. Select and configure it</h2>
+<pre><code>hermes memory setup
+hermes memory status</code></pre>
+  <p>Choose <strong>menhir</strong>, then enter the REST endpoint, the namespace Hermes writes into, its client name, and an agent-tier key if your server requires one. The wizard keeps the key as <code>HERMES_MENHIR_TOKEN</code> in the profile's secret environment, not in the plugin's settings. Use HTTPS for a menhir server that is not on loopback.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Setting</th><th>Default</th><th>Effect</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>base_url</code></td><td><code>http://127.0.0.1:8100/api</code></td><td>menhir REST endpoint; HTTPS required off loopback.</td></tr>
+        <tr><td><code>write_namespace</code></td><td><code>hermes</code></td><td>The only namespace Hermes writes into.</td></tr>
+        <tr><td><code>client_name</code></td><td><code>hermes</code></td><td>Must match a registered client if the server restricts clients.</td></tr>
+        <tr><td><code>write_enabled</code></td><td><code>false</code></td><td>Lets <code>menhir_remember</code> stage proposals for approval.</td></tr>
+        <tr><td><code>max_tokens</code></td><td><code>800</code></td><td>Budget for automatic context, 100 to 2000.</td></tr>
+        <tr><td><code>timeout_seconds</code></td><td><code>2.5</code></td><td>Per request, 0.25 to 6 seconds.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>4. Check recall</h2>
+  <p>Start a new Hermes chat, ask it to call <code>menhir_status</code>, then bring up something you discussed before. If <code>menhir_recall</code> finds nothing, check the endpoint, the key's tier and any server-side namespace pin before assuming the data is missing. If <code>menhir_status</code> reports <code>token_configured: false</code> in a gateway such as Telegram or Discord but <code>true</code> in the CLI, the gateway is not seeing the profile's secret environment.</p>
+  <p>If menhir is offline, Hermes keeps working: a failed automatic recall is logged and the turn continues.</p>
+
+  <h2>5. Optional: let Hermes propose memories</h2>
+  <p>Once recall works, turn on <code>write_enabled</code> and start a new session. When Hermes calls <code>menhir_remember</code>, the memory is staged locally with an approval ID and nothing is sent. To save it, reply in your next message with:</p>
+<pre><code>Approve Menhir memory &lt;approval_id&gt;</code></pre>
+  <p>or <code>Reject Menhir memory &lt;approval_id&gt;</code> to discard it. Only the user from the original session can approve, bots cannot, and IDs expire after 24 hours. An approved write returns <code>queued</code>, which means extraction is still running, not that the memory is searchable yet.</p>
+
+  <h2>What leaves Hermes</h2>
+  <ul>
+    <li>Each non-trivial prompt sends up to 2,500 characters of that prompt to menhir for context, unless a local check spots an obvious credential. That check is a safeguard, not a complete data-loss filter.</li>
+    <li>Transcripts, assistant messages, tool output and Hermes' own memory-file writes are never sent.</li>
+    <li>Reads search every namespace the key can see; writes always go to <code>write_namespace</code>. The plugin enforces that split, not the server, so do not pin this client to a namespace on the server, which would also limit recall.</li>
+  </ul>
+  <p>To make menhir Hermes' only persistent memory, turn off the two built-in memory files in the same profile:</p>
+<pre><code>hermes config set memory.memory_enabled false
+hermes config set memory.user_profile_enabled false</code></pre>
+  <p>Their existing contents are not imported.</p>
+
+  <div class="next">
+    <h2>More</h2>
+    <p>The full plugin reference, including its local tests, is in the <a href="https://github.com/Archolith/menhir/blob/main/integrations/hermes/menhir/README.md">Hermes integration README</a>. For Claude Code, Codex or OpenCode, see the <a href="mcp-memory-server.html">MCP client guide</a>.</p>
+  </div>
+</main>
+<footer class="footer">
+  menhir is Apache-2.0 &middot; <a href="index.html">archolith.dev</a> &middot; <a href="https://github.com/Archolith/menhir">Source</a> &middot; <a href="privacy.html">Privacy</a>
+</footer>
+</body>
+</html>

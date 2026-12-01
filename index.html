@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>menhir by Archolith &mdash; Self-hosted agent memory that shows its sources</title>
-<meta name="description" content="menhir is self-hosted agent memory that shows its sources. Recall across sessions, facts you can trace, typed current values and a code graph. Served over MCP.">
+<title>menhir by Archolith &mdash; Self-hosted MCP memory server that shows its sources</title>
+<meta name="description" content="menhir is a self-hosted MCP memory server for AI agents that shows its sources: recall across sessions, facts you can trace, typed current values and a code graph. Context engineering you can check.">
 <link rel="canonical" href="https://archolith.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Archolith">
 <meta property="og:url" content="https://archolith.dev/">
-<meta property="og:title" content="menhir by Archolith &mdash; Self-hosted agent memory that shows its sources">
+<meta property="og:title" content="menhir by Archolith &mdash; Self-hosted MCP memory server that shows its sources">
 <meta property="og:description" content="Recall across sessions, facts you can trace, typed current values and a code graph. Open source, self-hosted, served over MCP.">
 <meta property="og:image" content="https://archolith.dev/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -1617,7 +1617,7 @@ ul { list-style: none; }
         code graph
         <span class="slab__name">The codebase</span>
       </div>
-      <div class="slab__body">Index a project and its structure lands in the same database, so recall is code-aware and any file change comes with a blast radius.</div>
+      <div class="slab__body">Index a project and its structure lands in the same database, so recall is code-aware and any file change comes with a blast radius. See <a href="code-graph-memory.html">code-graph memory</a>.</div>
       <div class="slab__io">
         <div class="slab__io-label">Owns</div>
         <ul>
@@ -1788,6 +1788,7 @@ ul { list-style: none; }
     </div>
   </div>
   <p class="install-note">The first run starts the bundled Neo4j in Docker, creates <code>~/.menhir/.env</code> and stops if no model is reachable. Add your <code>OPENAI_API_KEY</code> to that file and run the command again. menhir then serves on <code>:8100</code>. On first start it downloads a 92&nbsp;MB rerank model, and the graph explorer at <code>/explorer</code> is off until you set <code>MENHIR_EXPLORER_ENABLED=true</code>.</p>
+  <p class="install-note">Client-specific steps for Claude Code, Codex, OpenCode and Hermes Agent are in the <a href="mcp-memory-server.html">setup guide</a>.</p>
   <p class="install-note">menhir is a long-lived server. It holds the Neo4j pool, the background enrichment queue, and the maintenance scheduler, so you start it once and each client launches a small stdio bridge to it. Use the Python that menhir is installed in, or its absolute path. Requires Python 3.12+. Without Docker, skip <code>--compose-neo4j</code> and point <code>.env</code> at a Neo4j 5.26+ with APOC. <code>menhir check</code> and <code>menhir diagnostics</code> cover preflight, <code>menhir console</code> is the interactive shell. Upgrading from 0.2.3 or earlier? Install into a fresh virtual environment.</p>
 
   <div class="callout">
@@ -1867,6 +1868,9 @@ ul { list-style: none; }
     <h5>Docs</h5>
     <ul>
       <li><a href="#install">Install menhir</a></li>
+      <li><a href="mcp-memory-server.html">Connect an MCP client</a></li>
+      <li><a href="hermes-agent-memory.html">Hermes Agent</a></li>
+      <li><a href="code-graph-memory.html">Code-graph memory</a></li>
       <li><a href="https://github.com/Archolith/menhir#readme">menhir README</a></li>
       <li><a href="https://github.com/Archolith/menhir/blob/main/docs/post-install.md">After installing</a></li>
       <li><a href="https://github.com/Archolith/menhir/blob/main/docs/security-posture.md">Security posture</a></li>

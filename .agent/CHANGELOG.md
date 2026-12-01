@@ -1,5 +1,16 @@
 # Changelog — archolith.dev
 
+## 2026-12-01 — Guide pages for search terms (prototype)
+
+- New pages: `mcp-memory-server.html` (Claude Code, Codex, OpenCode, any stdio client),
+  `hermes-agent-memory.html` (the Hermes MemoryProvider plugin) and `code-graph-memory.html`
+  (`ANCHORED_TO` memory beside the code graph; says plainly that a dedicated code-graph server
+  such as codebase-memory-mcp is ahead on code intelligence). Shared styles in `pages.css`.
+- `index.html`: title and description now say "MCP memory server" and "context engineering";
+  links to the guides from the code-graph slab, the install section and the footer.
+- `sitemap.xml`, `scripts/deploy.ps1` payload, `code_conventions.md` (single-page rule replaced)
+  and `architecture.md` (guide sources) updated. Source: the 2026-12-01 search-demand research.
+
 ## 2026-11-29 — Copy pass and fact sync to menhir 0.3.21
 
 - Facts (checked against the v0.3.21 tag, not the README alone):

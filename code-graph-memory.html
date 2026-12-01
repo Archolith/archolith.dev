@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code-graph memory for coding agents &mdash; menhir by Archolith</title>
+<meta name="description" content="menhir links an agent's memories to a code graph of your repository, so recall and blast radius bring back the decisions attached to the files you are changing. Self-hosted MCP memory server.">
+<link rel="canonical" href="https://archolith.dev/code-graph-memory.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Archolith">
+<meta property="og:url" content="https://archolith.dev/code-graph-memory.html">
+<meta property="og:title" content="Code-graph memory for coding agents">
+<meta property="og:description" content="Memories anchored to the files they are about: recall and blast radius bring back earlier decisions beside the affected code.">
+<meta property="og:image" content="https://archolith.dev/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="preload" as="style" href="fonts/fonts.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript>
+  <link rel="stylesheet" href="fonts/fonts.css">
+</noscript>
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<nav class="nav">
+  <a href="index.html">Archolith</a>
+  <div class="nav__links">
+    <a href="code-graph-memory.html" aria-current="page">Code graph</a>
+    <a href="mcp-memory-server.html">MCP clients</a>
+    <a href="hermes-agent-memory.html">Hermes</a>
+    <a href="https://github.com/Archolith/menhir">GitHub</a>
+  </div>
+</nav>
+<main id="main" tabindex="-1">
+  <span class="eyebrow">menhir &middot; code-graph memory</span>
+  <h1>Memory that knows which files it is about.</h1>
+  <p class="lede">menhir indexes your repository into a code graph and stores the agent's memories in the same database. When a memory mentions a file, it is linked to that file. Ask about the code, or plan a change, and the decisions and failures recorded against it come back with the answer.</p>
+
+  <h2>What the code graph covers</h2>
+  <p><code>ingest_project</code> indexes files, symbols, imports, calls, tests, endpoints, dependencies and nested projects. A watcher re-checks indexed projects every 30 minutes using file fingerprints. <code>query_structure</code> then answers questions that follow a change through the graph:</p>
+  <ul>
+    <li><code>blast_radius</code> walks reverse imports transitively, reports function-level callers and cross-project references, maps affected tests, and returns the memories anchored to the affected files.</li>
+    <li><code>affected_tests</code> narrows that to the relevant test files and prints a minimal <code>pytest</code> command.</li>
+    <li><code>context</code> gathers one file's symbols, imports, importers, tests and linked memories.</li>
+    <li><code>endpoints</code>, <code>dependencies</code>, <code>symbols</code> and <code>cross_refs</code> give narrower views when an agent needs evidence rather than a full impact report.</li>
+  </ul>
+<pre><code>changed module
+  -&gt; direct importers and callers
+  -&gt; transitive dependents and cross-project references
+  -&gt; affected tests
+  -&gt; memories attached to the impacted files</code></pre>
+  <p>An empty answer is qualified by index coverage. If a path was never indexed, menhir will not present an empty blast radius as proof that nothing depends on it, and it tells a stale project root apart from a current scan.</p>
+
+  <h2>How a memory gets linked to code</h2>
+  <p><code>add_memory</code> queues the text for background extraction. During that step menhir finds repository paths in the text and in any attached Git diff, resolves them against the code graph, and writes an <code>ANCHORED_TO</code> relationship to each file. The original text stays available as provenance through <code>get_provenance</code>.</p>
+  <p>Recall can then start from code instead of wording alone. Pass <code>file_context</code> and menhir adds memories attached to that file, its imports, its importers and its tests to the candidates, even when keyword or semantic search would have missed them.</p>
+  <p>An optional file-event hook for Claude Code and Codex reports edits, creates, deletes and renames (paths and hashes, never file contents). If a file changed after a memory was anchored to it, recall labels the anchor stale and tells the agent to read the current file. The label is advice: it does not delete or downrank the memory.</p>
+
+  <h2>Where menhir fits, and where it doesn't</h2>
+  <p>If what you need is code intelligence alone, a dedicated code-graph server is the better tool today. <a href="https://github.com/DeusData/codebase-memory-mcp">codebase-memory-mcp</a>, for example, ships as a single binary on embedded SQLite, parses far more languages with Tree-sitter, and adds cross-service and runtime-trace edges. menhir needs Neo4j, and its code graph is narrower and slower to notice changes.</p>
+  <p>menhir is built for the other half: what the agent learned while working on the code. Decisions, rejected approaches, incidents and preferences are stored with their sources, kept current as they are corrected, and reviewed before they become trusted. The code graph is there so those memories are found next to the files they are about.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>You want</th><th>Fit</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Call graphs across many languages</td><td>A dedicated code-graph server.</td></tr>
+        <tr><td>Earlier decisions shown beside the code they affect</td><td>menhir: <code>ANCHORED_TO</code>, <code>file_context</code> recall and <code>blast_radius</code>.</td></tr>
+        <tr><td>Memory across sessions, with sources and current values</td><td>menhir.</td></tr>
+        <tr><td>One small binary, no database to run</td><td>Not menhir today; it needs Neo4j 5.26+.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="meta">We have not published a benchmark comparing the two, so this page makes no performance claims.</p>
+
+  <div class="next">
+    <h2>Try it</h2>
+    <p>Install menhir and connect your agent with the <a href="mcp-memory-server.html">MCP client guide</a>, then index a repository:</p>
+<pre><code>ingest_project(path="/path/to/repo", name="repo")
+query_structure(query_type="blast_radius", project="repo", path="src/app/service.py")</code></pre>
+    <p>More detail is in the <a href="https://github.com/Archolith/menhir#code-graph-and-blast-radius">menhir README</a>.</p>
+  </div>
+</main>
+<footer class="footer">
+  menhir is Apache-2.0 &middot; <a href="index.html">archolith.dev</a> &middot; <a href="https://github.com/Archolith/menhir">Source</a> &middot; <a href="privacy.html">Privacy</a>
+</footer>
+</body>
+</html>

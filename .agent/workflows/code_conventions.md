@@ -7,7 +7,10 @@
 - **Indent**: 2 spaces
 - **Max line length**: None enforced, but keep CSS property lines readable
 - **Doctype**: HTML5 (`<!DOCTYPE html>`)
-- **Single-page**: All content in `index.html` — no multi-page routing
+- **Pages**: the product story stays in `index.html`. Standalone pages (`privacy.html`, the guides
+  `mcp-memory-server.html`, `hermes-agent-memory.html`, `code-graph-memory.html`) are plain static
+  files with no routing. Guides share `pages.css`; each new page goes in `sitemap.xml` and the
+  `$payloadItems` list in `scripts/deploy.ps1`.
 - **Comments**: Use `<!-- ============ SECTION NAME ============ -->` separators
 
 ### CSS
@@ -46,7 +49,12 @@
 
 ```
 archolith.dev/
-├── index.html              # Single-page site (all sections + inline styles)
+├── index.html              # Main page (all sections + inline styles)
+├── privacy.html            # Privacy notice (inline styles)
+├── mcp-memory-server.html  # Guide: connect MCP clients (Claude Code, Codex, OpenCode)
+├── hermes-agent-memory.html # Guide: Hermes Agent memory provider
+├── code-graph-memory.html  # Guide: code graph + ANCHORED_TO memory
+├── pages.css               # Shared styles for the guide pages
 ├── hero/
 │   ├── archolith-hero.css  # Hero section styles (strata bands, scroll mechanics)
 │   ├── ArcholithHero.js    # Hero mount point and initialization

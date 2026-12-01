@@ -146,7 +146,20 @@ The public body content is wrapped in `<main id="main" tabindex="-1">`, with a k
 8. **07 Surface** — Six-group MCP tool catalog (ingestion, recall, code graph, conflicts, operations, retention)
 9. **08 Install** — PyPI install + `menhir up`, stdio client registration, loopback-auth callout, known limitations table, then the Docker test stack with its two caveats
 10. **09 Stack** — Component/technology table mirroring the README stack table
-11. **Footer** — Links point to current Archolith org/repo/license/privacy targets
+11. **Footer** — Links point to current Archolith org/repo/license/privacy targets and the guide pages
+
+### Guide pages
+
+Standalone static pages, one search topic each, styled by `pages.css`:
+
+- `mcp-memory-server.html` — install plus stdio registration for Claude Code, Codex, OpenCode and
+  any stdio client; mirrors README "Connect an MCP client". Per-client config shapes are the
+  clients' own formats, not menhir docs: recheck them when a client changes its config.
+- `hermes-agent-memory.html` — mirrors `menhir/integrations/hermes/menhir/README.md`.
+- `code-graph-memory.html` — mirrors README "Code graph and blast radius" and "Code-related
+  memory". Its comparison with codebase-memory-mcp follows
+  `menhir/docs/research/prior-art/codebase-memory-mcp-comparison.md` and makes no performance
+  claims; add none without a reproducible benchmark.
 
 Content in sections 01–09 is kept in sync with `menhir/README.md`. When that README
 changes materially, mirror it here rather than letting the two drift.

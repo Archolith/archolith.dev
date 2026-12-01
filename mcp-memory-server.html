@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-hosted MCP memory server for Claude Code, Codex and OpenCode &mdash; menhir</title>
+<meta name="description" content="Connect menhir, a self-hosted MCP memory server, to Claude Code, Codex, OpenCode or any stdio MCP client. Install, register the stdio bridge, and add an agent key.">
+<link rel="canonical" href="https://archolith.dev/mcp-memory-server.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Archolith">
+<meta property="og:url" content="https://archolith.dev/mcp-memory-server.html">
+<meta property="og:title" content="menhir: a self-hosted MCP memory server for coding agents">
+<meta property="og:description" content="Setup for Claude Code, Codex, OpenCode and any stdio MCP client.">
+<meta property="og:image" content="https://archolith.dev/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="preload" as="style" href="fonts/fonts.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript>
+  <link rel="stylesheet" href="fonts/fonts.css">
+</noscript>
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<nav class="nav">
+  <a href="index.html">Archolith</a>
+  <div class="nav__links">
+    <a href="code-graph-memory.html">Code graph</a>
+    <a href="mcp-memory-server.html" aria-current="page">MCP clients</a>
+    <a href="hermes-agent-memory.html">Hermes</a>
+    <a href="https://github.com/Archolith/menhir">GitHub</a>
+  </div>
+</nav>
+<main id="main" tabindex="-1">
+  <span class="eyebrow">menhir &middot; setup guide</span>
+  <h1>Connect menhir to your MCP client.</h1>
+  <p class="lede">menhir is a self-hosted MCP memory server. It runs once as a long-lived service, and each agent launches a small stdio bridge to it. The same steps work for Claude Code, Codex, OpenCode and any other client that can start a stdio MCP server.</p>
+
+  <h2>1. Install and start menhir</h2>
+<pre><code>python -m pip install archolith-menhir
+menhir up --compose-neo4j --provider openai</code></pre>
+  <p>The first run starts a bundled Neo4j in Docker, creates <code>~/.menhir/.env</code> and stops if no model is reachable. Add your <code>OPENAI_API_KEY</code> to that file and run the command again. menhir then serves on <code>http://127.0.0.1:8100</code>. It needs Python 3.12+; without Docker, leave out <code>--compose-neo4j</code> and point <code>.env</code> at a Neo4j 5.26+ with APOC. <code>menhir check</code> runs the preflight checks.</p>
+  <p>Keep the server running. The bridge connects to it; it does not start one.</p>
+
+  <h2>2. Register the stdio bridge</h2>
+  <p>Every client runs the same command: <code>python -m menhir.mcp.server</code>, with <code>MENHIR_BACKEND_URL</code> in its environment. Use the Python that menhir is installed in, or its absolute path, if your client starts a different one.</p>
+
+  <h3>Claude Code</h3>
+<pre><code>claude mcp add memory -e MENHIR_BACKEND_URL=http://127.0.0.1:8100 -- python -m menhir.mcp.server</code></pre>
+  <p>Or add the generic JSON below to a project's <code>.mcp.json</code>.</p>
+
+  <h3>Codex</h3>
+  <span class="label">~/.codex/config.toml</span>
+<pre><code>[mcp_servers.memory]
+command = "python"
+args = ["-m", "menhir.mcp.server"]
+env = { MENHIR_BACKEND_URL = "http://127.0.0.1:8100" }</code></pre>
+
+  <h3>OpenCode</h3>
+  <span class="label">opencode.json</span>
+<pre><code>{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "memory": {
+      "type": "local",
+      "command": ["python", "-m", "menhir.mcp.server"],
+      "environment": { "MENHIR_BACKEND_URL": "http://127.0.0.1:8100" },
+      "enabled": true
+    }
+  }
+}</code></pre>
+
+  <h3>Any other stdio MCP client</h3>
+<pre><code>{
+  "mcpServers": {
+    "memory": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-m", "menhir.mcp.server"],
+      "env": { "MENHIR_BACKEND_URL": "http://127.0.0.1:8100" }
+    }
+  }
+}</code></pre>
+  <p>Clients that speak Streamable HTTP can use <code>http://127.0.0.1:8100/mcp-http</code> instead. Local stdio is the supported path.</p>
+  <p>Using Hermes Agent? It has its own memory-provider plugin: see the <a href="hermes-agent-memory.html">Hermes guide</a>.</p>
+
+  <h2>3. Which tools the agent gets</h2>
+  <p>A fresh loopback install needs no key. A keyless client gets the <code>core</code> and <code>curate</code> tools: recall, context, memories, todos, conflicts, artifacts and ingest. It does not get candidate review, scheduler and enrichment controls, or client and namespace administration.</p>
+  <p>Once any key is configured, requests without one are refused. For an automated client, add a distinct <code>MENHIR_AGENT_KEY</code> to the backend's <code>.env</code>, restart it, and pass the same value in the client's environment next to <code>MENHIR_BACKEND_URL</code>:</p>
+<pre><code>echo "MENHIR_AGENT_KEY=$(openssl rand -hex 24)" &gt;&gt; ~/.menhir/.env</code></pre>
+  <div class="notice">Each key must be a different value. menhir refuses to start if two tiers share a key, because the shared value would promote every client holding it to the higher tier. With no key configured, the server will not bind to a LAN address.</div>
+
+  <h2>4. Check it works</h2>
+  <p>Ask the agent to call <code>add_memory</code> with a decision, then <code>recall_memories</code> about it in a new session. Writing never blocks: extraction runs in the background, so a fresh memory can take a moment to become searchable. Without a client, one request lists the tools your key can reach:</p>
+<pre><code>curl -fsS -X POST http://127.0.0.1:8100/mcp-http \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</code></pre>
+  <p>A <code>401</code> means a key is configured and the request needs <code>-H "Authorization: Bearer &lt;key&gt;"</code>.</p>
+
+  <div class="next">
+    <h2>Next</h2>
+    <ul>
+      <li><a href="code-graph-memory.html">Index a repository</a> so memories link to the files they are about.</li>
+      <li><a href="https://github.com/Archolith/menhir/blob/main/docs/post-install.md">After installing</a>: the menhir guide to the first steps after setup.</li>
+      <li><a href="https://github.com/Archolith/menhir#connect-an-mcp-client">menhir README</a>, the full reference for this page.</li>
+    </ul>
+  </div>
+</main>
+<footer class="footer">
+  menhir is Apache-2.0 &middot; <a href="index.html">archolith.dev</a> &middot; <a href="https://github.com/Archolith/menhir">Source</a> &middot; <a href="privacy.html">Privacy</a>
+</footer>
+</body>
+</html>
