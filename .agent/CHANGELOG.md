@@ -1,5 +1,14 @@
 # Changelog — archolith.dev
 
+## 2026-12-01 — Two more guide pages from trend research
+
+- New `shared-agent-memory.html` (one memory across Claude Code, Codex, OpenCode, Hermes instead of
+  export/import) and `claude-md-memory.html` (what CLAUDE.md / MEMORY.md files do well, what a
+  memory server adds).
+- `code-graph-memory.html`: title, description and a lede paragraph use "codebase memory" and
+  "knowledge graph memory". Guide navs, index footer, sitemap, deploy payload and docs updated.
+  Source: `IdeaProjects/.agent/reviews/archolith-search-demand-2026-12-01.md`.
+
 ## 2026-12-01 — Guide pages for search terms (prototype)
 
 - New pages: `mcp-memory-server.html` (Claude Code, Codex, OpenCode, any stdio client),

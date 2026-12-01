@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Code-graph memory for coding agents &mdash; menhir by Archolith</title>
-<meta name="description" content="menhir links an agent's memories to a code graph of your repository, so recall and blast radius bring back the decisions attached to the files you are changing. Self-hosted MCP memory server.">
+<title>Codebase memory and code-graph memory for coding agents &mdash; menhir by Archolith</title>
+<meta name="description" content="Codebase memory for coding agents: menhir links an agent's memories to a knowledge graph of your repository, so recall and blast radius bring back the decisions attached to the files you are changing. Self-hosted MCP memory server.">
 <link rel="canonical" href="https://archolith.dev/code-graph-memory.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Archolith">
@@ -47,6 +47,8 @@
 <nav class="nav">
   <a href="index.html">Archolith</a>
   <div class="nav__links">
+    <a href="shared-agent-memory.html">Shared memory</a>
+    <a href="claude-md-memory.html">CLAUDE.md</a>
     <a href="code-graph-memory.html" aria-current="page">Code graph</a>
     <a href="mcp-memory-server.html">MCP clients</a>
     <a href="hermes-agent-memory.html">Hermes</a>
@@ -57,6 +59,7 @@
   <span class="eyebrow">menhir &middot; code-graph memory</span>
   <h1>Memory that knows which files it is about.</h1>
   <p class="lede">menhir indexes your repository into a code graph and stores the agent's memories in the same database. When a memory mentions a file, it is linked to that file. Ask about the code, or plan a change, and the decisions and failures recorded against it come back with the answer.</p>
+  <p>That makes it knowledge graph memory in a literal sense: memories, the entities extracted from them, and the files, symbols and tests of your codebase are nodes in one Neo4j graph, and recall can follow the edges between them.</p>
 
   <h2>What the code graph covers</h2>
   <p><code>ingest_project</code> indexes files, symbols, imports, calls, tests, endpoints, dependencies and nested projects. A watcher re-checks indexed projects every 30 minutes using file fingerprints. <code>query_structure</code> then answers questions that follow a change through the graph:</p>

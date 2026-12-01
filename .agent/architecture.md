@@ -160,6 +160,11 @@ Standalone static pages, one search topic each, styled by `pages.css`:
   memory". Its comparison with codebase-memory-mcp follows
   `menhir/docs/research/prior-art/codebase-memory-mcp-comparison.md` and makes no performance
   claims; add none without a reproducible benchmark.
+- `shared-agent-memory.html` — one server shared by every client versus per-assistant export and
+  import. Client list mirrors README "Connect an MCP client" and the OAuth checklist; menhir claims
+  no specific remote client, so name none.
+- `claude-md-memory.html` — memory files versus a memory server; hook text mirrors
+  `menhir/docs/turn-evidence-producers.md` and the README file-event section.
 
 Content in sections 01–09 is kept in sync with `menhir/README.md`. When that README
 changes materially, mirror it here rather than letting the two drift.

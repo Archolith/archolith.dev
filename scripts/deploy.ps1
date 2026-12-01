@@ -23,6 +23,8 @@ $payloadItems = @(
     "code-graph-memory.html",
     "mcp-memory-server.html",
     "hermes-agent-memory.html",
+    "shared-agent-memory.html",
+    "claude-md-memory.html",
     "pages.css",
     "favicon.ico",
     "favicon.svg",

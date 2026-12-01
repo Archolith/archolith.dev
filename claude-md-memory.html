@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyond CLAUDE.md and MEMORY.md &mdash; menhir by Archolith</title>
+<meta name="description" content="CLAUDE.md and MEMORY.md files are the simplest agent memory. Here is what they do well, where they run out, and what a memory server like menhir adds for Claude Code, Codex and other coding agents.">
+<link rel="canonical" href="https://archolith.dev/claude-md-memory.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Archolith">
+<meta property="og:url" content="https://archolith.dev/claude-md-memory.html">
+<meta property="og:title" content="Beyond CLAUDE.md and MEMORY.md">
+<meta property="og:description" content="Keep your instruction files. Add a memory server for what doesn't fit in them.">
+<meta property="og:image" content="https://archolith.dev/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": "https://archolith.dev/claude-md-memory.html#article",
+  "headline": "Beyond CLAUDE.md and MEMORY.md",
+  "description": "What CLAUDE.md and MEMORY.md files do well for coding agents, where they run out, and what a memory server adds.",
+  "url": "https://archolith.dev/claude-md-memory.html",
+  "dateModified": "2026-12-01",
+  "inLanguage": "en",
+  "about": {
+    "@id": "https://archolith.dev/#menhir"
+  },
+  "isPartOf": {
+    "@id": "https://archolith.dev/#website"
+  },
+  "publisher": {
+    "@id": "https://archolith.dev/#org"
+  }
+}
+</script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="preload" as="style" href="fonts/fonts.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript>
+  <link rel="stylesheet" href="fonts/fonts.css">
+</noscript>
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<nav class="nav">
+  <a href="index.html">Archolith</a>
+  <div class="nav__links">
+    <a href="shared-agent-memory.html">Shared memory</a>
+    <a href="claude-md-memory.html" aria-current="page">CLAUDE.md</a>
+    <a href="code-graph-memory.html">Code graph</a>
+    <a href="mcp-memory-server.html">MCP clients</a>
+    <a href="hermes-agent-memory.html">Hermes</a>
+    <a href="https://github.com/Archolith/menhir">GitHub</a>
+  </div>
+</nav>
+<main id="main" tabindex="-1">
+  <span class="eyebrow">menhir &middot; CLAUDE.md and MEMORY.md</span>
+  <h1>Beyond CLAUDE.md and MEMORY.md.</h1>
+  <p class="lede">A <code>CLAUDE.md</code>, <code>AGENTS.md</code> or <code>MEMORY.md</code> file is the simplest memory a coding agent can have: plain text in the repository or your home directory, read at the start of every session. Keep using it. menhir is for what grows past it.</p>
+
+  <h2>What memory files do well</h2>
+  <ul>
+    <li><strong>Rules that apply every time.</strong> Build commands, code style, "never push to main". These belong in a file the agent always reads.</li>
+    <li><strong>Review in Git.</strong> A change to the file is a diff your team can read and revert.</li>
+    <li><strong>Nothing to run.</strong> No server, no database, no key.</li>
+  </ul>
+
+  <h2>Where they run out</h2>
+  <ul>
+    <li><strong>Everything is loaded, every time.</strong> The whole file goes into context whether or not it is relevant, so it has to stay short. Decisions about one module crowd out the rules that apply everywhere.</li>
+    <li><strong>No search.</strong> The agent can't ask "what did we decide about retries in the billing client?" It gets what is in the file, or nothing.</li>
+    <li><strong>No history or source.</strong> When a line changes, the old value is gone from the agent's view, and nothing says which session or conversation a line came from.</li>
+    <li><strong>One agent's file.</strong> <code>CLAUDE.md</code> is read by Claude Code; Codex and others read their own files. Keeping them in step is manual.</li>
+  </ul>
+
+  <h2>What a memory server adds</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Need</th><th>Memory file</th><th>menhir</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Rules for every session</td><td>Yes, the right place</td><td>Possible, but a file is simpler</td></tr>
+        <tr><td>Decisions recalled when relevant</td><td>Only if they fit in the file</td><td><code>recall_memories</code> searches by meaning and keywords</td></tr>
+        <tr><td>Decisions tied to the files they are about</td><td>No</td><td><code>ANCHORED_TO</code> links and <code>file_context</code> recall</td></tr>
+        <tr><td>Where a fact came from</td><td>Git blame, at best</td><td>The source episode, through <code>get_provenance</code></td></tr>
+        <tr><td>Corrections that keep history</td><td>The old line is overwritten</td><td>Superseded values stay as history</td></tr>
+        <tr><td>Shared by Claude Code, Codex, OpenCode, Hermes</td><td>One file per agent</td><td>One server for all of them</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Using both</h2>
+  <p>The two fit together. Keep standing rules in <code>CLAUDE.md</code> or <code>AGENTS.md</code>, and add a short instruction there telling the agent when to use memory: recall before changing code it hasn't seen this session, and store each decision with its reason. For example:</p>
+<pre><code>## Memory
+- Before editing a file, call recall_memories with file_context set to that path.
+- After a decision, call add_memory with the decision, the reason,
+  and the alternative you rejected.</code></pre>
+  <p>Optional hooks for Claude Code, Codex and OpenCode can do part of this for you. A prompt hook keeps user prompts that look like durable decisions (never assistant messages, tool output or full transcripts), and a file-event hook marks memories stale when the files they are anchored to change. Neither is installed unless you turn it on; see the <a href="https://github.com/Archolith/menhir/blob/main/docs/turn-evidence-producers.md">TurnEvidence hook docs</a>.</p>
+
+  <div class="next">
+    <h2>Try it</h2>
+    <ul>
+      <li><a href="mcp-memory-server.html">Connect menhir to Claude Code, Codex or OpenCode</a>.</li>
+      <li><a href="code-graph-memory.html">Index a repository</a> so memories link to the files they are about.</li>
+      <li><a href="shared-agent-memory.html">Share one memory across all your agents</a>.</li>
+    </ul>
+  </div>
+</main>
+<footer class="footer">
+  menhir is Apache-2.0 &middot; <a href="index.html">archolith.dev</a> &middot; <a href="https://github.com/Archolith/menhir">Source</a> &middot; <a href="privacy.html">Privacy</a>
+</footer>
+</body>
+</html>
