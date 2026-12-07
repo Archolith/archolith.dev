@@ -13,7 +13,7 @@ Read everything in this directory before starting work.
 
 ## Deployment
 
-The site is deployed on the yawn VPS via Caddy `file_server`. See `architecture.md` → Deployment section for full details including VPS paths, Caddy config, DNS/TLS setup, and deploy workflow.
+The site is deployed as atomic releases to the SSD Nodes VPS (ssh alias `ssdnodes`, native Caddy serving `/var/www/archolith.dev/current`) with `scripts/deploy.ps1` (`-PlanOnly`, `-List`, `-Rollback [-To <id>]`). Cloudflare stays proxied (Origin CA cert). The old Contabo copy is frozen as the DNS rollback target. See `architecture.md` → Deployment for the layout, verification and rollback details.
 
 ## Maintenance Rules
 

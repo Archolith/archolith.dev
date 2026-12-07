@@ -51,18 +51,20 @@ menhir up --compose-neo4j --provider openai
 
 ## Deploy
 
-Files are served from the VPS via Caddy `file_server`. See [.agent/architecture.md](.agent/architecture.md) → Deployment for full details.
+Files are served by Caddy on a VPS from an atomic `current` release symlink. See [.agent/architecture.md](.agent/architecture.md) → Deployment for full details.
 
 Deploy is git-first by default: commit the site change, push it, then copy the static payload.
 
-Set `ARCHOLITH_VPS_HOST` to the VPS address first. It is kept out of this public repo.
+The deploy host is an OpenSSH alias (`ssdnodes`) in your own `~/.ssh/config`; no address is kept in this public repo.
 
 ```powershell
 .\scripts\deploy.ps1 -PlanOnly
 .\scripts\deploy.ps1
+.\scripts\deploy.ps1 -List
+.\scripts\deploy.ps1 -Rollback
 ```
 
-The script refuses to deploy a dirty working tree unless `-AllowDirty` is passed for an intentional test deploy. It copies `index.html`, `privacy.html`, `robots.txt`, `sitemap.xml`, `og-image.png`, favicons, fonts, hero assets, and logos to `/var/www/html/archolith-dev/`.
+The script refuses to deploy a dirty working tree unless `-AllowDirty` is passed for an intentional test deploy. It copies `index.html`, `privacy.html`, `robots.txt`, `sitemap.xml`, `og-image.png`, favicons, fonts, hero assets, and logos into a new release under `/var/www/archolith.dev/releases/`, verifies it, then switches `current` atomically (auto-reverting if the check fails).
 
 Hero JS/CSS references use a date-based `?v=` cache-busting value. Bump that value in `index.html` whenever launch-visible hero assets change.
 

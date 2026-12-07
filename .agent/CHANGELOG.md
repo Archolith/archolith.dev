@@ -1,5 +1,16 @@
 # Changelog — archolith.dev
 
+## 2026-12-06 — Atomic release deploy to the SSD Nodes host
+
+- `scripts/deploy.ps1` rewritten: builds the payload, a tar, a per-file sha256 manifest and a JSON
+  record; uploads via `ssh`/`scp` to the `ssdnodes` alias; adds `-Target`, `-SiteRoot`, `-Keep`,
+  `-Rollback [-To]`, `-List`; drops the in-place copy, prune and `-SkipPrune`.
+- New `scripts/remote-release.sh` (`activate`, `rollback`, `list`): flock, sha256 verification,
+  atomic `current` symlink switch, Caddy check with auto-revert, pruning that keeps current and previous.
+- New `scripts/test-remote-release.sh`: offline self-test (uses `REMOTE_RELEASE_SKIP_HTTP=1`, test only).
+- `architecture.md` Deployment section and `README.md` Deployment paragraph rewritten for the new host;
+  the Contabo copy is kept frozen as the DNS rollback target.
+
 ## 2026-12-01 — Two more guide pages from trend research
 
 - New `shared-agent-memory.html` (one memory across Claude Code, Codex, OpenCode, Hermes instead of

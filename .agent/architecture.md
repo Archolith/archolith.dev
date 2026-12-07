@@ -176,60 +176,79 @@ and `PRESET_WEIGHTS`.
 
 ## Deployment
 
-### VPS Deployment
+### Host
 
-The site is served from the yawn VPS via Caddy's built-in `file_server`, not a separate Docker container.
+The site is served by a native Caddy (user `caddy`, no container) on the SSD Nodes VPS,
+reached through the OpenSSH alias `ssdnodes` in `~/.ssh/config` (pinned `known_hosts`;
+never `StrictHostKeyChecking=accept-new`). No origin IP is committed anywhere.
 
 | Item | Value |
 |------|-------|
-| VPS host | `ARCHOLITH_VPS_HOST` environment variable; never commit the origin IP |
-| VPS files | `/var/www/html/archolith-dev/` (mounted into Caddy at `/srv/static/archolith-dev`) |
-| Caddy block | `gateway/sites.d/04-archolith.dev.caddy` in cth.hosting (the gateway replaced the yawn.deploy Caddy; its `yawndeploy-caddy-1` is stopped) |
-| Caddy container | cth.hosting gateway (`gateway/compose.yaml`) |
-| Compose dir | cth.hosting `gateway/` |
-| DNS | Cloudflare proxied (orange cloud); A record → VPS IP |
-| TLS | Let's Encrypt auto-provisioned by Caddy; Cloudflare SSL mode: Full (strict) |
-| Cache | Caddy sets `Cache-Control: max-age=604800` on `@assets` (`*.js *.css *.svg *.png *.jpg *.ico`) and `max-age=31536000, immutable` on fonts; `.html` is not in `@assets` and serves `cf-cache-status: DYNAMIC` |
-| Volume mount | Uses existing `/var/www/html:/srv/static:ro` in the gateway compose file — no separate volume needed |
+| SSH | `ssdnodes` alias, user `thron`, key-only; deploy uses `ssh`/`scp -o BatchMode=yes` |
+| Site root | `/var/www/archolith.dev` (owned by `thron`, 755) |
+| Served path | `/var/www/archolith.dev/current`, a relative symlink to `releases/<id>` |
+| DNS | Cloudflare, proxied (orange cloud) |
+| TLS | Cloudflare Origin CA certificate on Caddy. It is not publicly trusted, so it works only while the record stays proxied; grey-clouding the record breaks https for visitors. Cloudflare SSL mode: Full (strict) |
+| Cache | `?v=` query strings on hero JS/CSS; Caddy sets `Cache-Control` on assets and fonts |
+| Old copy | Contabo yawn VPS, `/var/www/html/archolith-dev`, served by the cth.hosting gateway. Kept frozen as the DNS rollback target: repoint the Cloudflare A record at it to fall back. Do not deploy to it any more |
 
-### Deploy Workflow
+### Release layout
 
-1. Edit files locally in the git repo
-2. Commit and push to `https://github.com/Archolith/archolith.dev.git`
-3. Preview the static payload: `.\scripts\deploy.ps1 -PlanOnly`
-4. Copy the static payload to the VPS: `.\scripts\deploy.ps1`
-5. No container restart needed — Caddy serves files directly from disk
+```
+/var/www/archolith.dev/
+  current -> releases/<id>      served by Caddy
+  releases/<id>/                the site files only
+  releases/<id>.files           sha256 manifest (never served)
+  releases/<id>.json            {project, commit, branch, releaseId, builtAtUtc} (never served)
+  .previous                     id that was current before the last switch
+  .deploy.lock                  flock target; a second concurrent deploy fails fast
+```
 
-### Deploy Behaviour and Gotchas
+The release id is the short commit; a deploy with `-AllowDirty` on a dirty tree gets
+`<commit>-dirty-<UTC yyyyMMddHHmmss>`.
 
-The script now mirrors the repo: it prunes and repairs permissions automatically. The
-first three items below were manual chores before 2026-07-20 and are handled for you.
+### Commands (PowerShell 7, from the repo)
 
-- **Permissions are normalised automatically.** scp resets directories to `0700` on every
-  run; the post-upload pass restores `755`/`644`. The site kept working through this only
-  because the Caddy container reads as root.
-- **Deletions are mirrored automatically.** The payload ships a `deploy-files.txt`
-  manifest; anything on the origin not in it is pruned, then emptied directories are
-  removed and the manifest is deleted so it is never publicly served. Use `-SkipPrune`
-  to fall back to purely additive copying. Before this existed,
-  `hero/SliceAnnotations.js`, `hero/index.html`, the `05a`-`05d` logo variants, and
-  `logos/{showcase,color-matrix,README}` were all still public long after being deleted
-  from git.
-- **Nesting is detected.** `scp -r` into an existing directory can produce
-  `archolith-dev/archolith-dev/`; the post-upload pass warns if that appears. A stray full
-  repo copy — `.git`, `CLAUDE.md`, `AGENTS.md`, publicly readable — reached the webroot
-  this way and was removed on 2026-07-20.
-- **Root-owned files still block the copy.** One `root:root` file aborts the *entire* scp
-  transfer with `dest open ... Permission denied`. This is not auto-repaired because
-  fixing it needs `sudo` or a delete. If a deploy fails, check ownership first:
-  everything under the webroot should be `thron:thron`.
-- **A cache-buster bump removes the need to purge Cloudflare.** New `?v=` values are new
-  cache keys, so they return `MISS` and pull from origin. Purge only if assets change
-  *without* a version bump.
+```powershell
+.\scripts\deploy.ps1 -PlanOnly            # build tar + manifest locally, print the plan, no connection
+.\scripts\deploy.ps1                      # atomic deploy (clean tree on any branch; -AllowDirty for tests)
+.\scripts\deploy.ps1 -List                # releases, built time, [current] / [previous]
+.\scripts\deploy.ps1 -Rollback            # to the newest release older than current
+.\scripts\deploy.ps1 -Rollback -To <id>   # to a specific release (also rolls forward)
+```
 
-Prune safety: the remote pass aborts if `index.html` is missing after upload or if the
-manifest is missing/empty, and the manifest is written with LF endings — CRLF would
-mismatch every line in `comm` and delete the whole site.
+Parameters: `-Target ssdnodes`, `-SiteRoot /var/www/archolith.dev`, `-Keep 5` (minimum 2).
+
+### How a deploy works
+
+1. `deploy.ps1` checks git state, builds the allow-listed payload (`$payloadItems`) in a
+   temp dir, writes the sha256 manifest (LF, no BOM) and the JSON record, and tars the payload
+   with the Windows `tar.exe`.
+2. `scp` uploads the tar, manifest and record into `releases/` as `.upload-<id>.*`.
+3. `scripts/remote-release.sh activate <root> <id> <keep>` is streamed to
+   `ssh ssdnodes bash -s -- ...` on stdin as LF bytes. Under `flock`, it extracts into
+   `releases/<id>.staging`, requires `index.html`, checks every sha256 and that there are no extra
+   or non-regular files, sets 755/644, renames to `releases/<id>`, and flips `current` with
+   `ln -s` + `mv -T` (atomic).
+4. It then checks through Caddy (`curl -k --resolve archolith.dev:443:127.0.0.1`): `/` must return 200
+   with a body whose sha256 equals the manifest's `index.html`, and `/fonts/fonts.css` must return 200.
+   On failure it switches back to the previous release and exits non-zero.
+5. It prunes to the newest `-Keep` releases by mtime, never removing current or previous, and
+   removes their `.files`/`.json`.
+
+Rollback is the same switch plus the index check (not fonts.css). Re-running a deploy of the
+current id prints `already current` and changes nothing.
+
+`scripts/test-remote-release.sh` is an offline self-test of `remote-release.sh` (needs `flock`,
+so Linux/WSL, not stock Git Bash). It sets `REMOTE_RELEASE_SKIP_HTTP=1`, a switch that skips only
+the Caddy curl step and exists for that test alone.
+
+### Gotchas
+
+- Do not run the old in-place scp copy or the workspace `vps-ssh.ps1`/`vps-scp.ps1` helpers for this site.
+- A cache-buster (`?v=`) bump needs no Cloudflare purge: new values are new cache keys. Purge only if
+  assets change without a version bump.
+- Before launch-visible hero asset changes, bump `?v=` in the hero references.
 
 ### Cloudflare Cache Notes
 
