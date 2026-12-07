@@ -237,6 +237,8 @@ try {
         exit 0
     }
 
+    # Validates the site root and creates releases/ there, which scp cannot do.
+    Invoke-RemoteRelease @("prepare", $SiteRoot) | Out-Null
     $scp = Get-Tool "scp"
     Push-Location $workDir
     try {

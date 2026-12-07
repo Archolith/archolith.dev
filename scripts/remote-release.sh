@@ -4,6 +4,7 @@
 #   remote-release.sh activate <root> <id> <keep>
 #   remote-release.sh rollback <root> [<id>]
 #   remote-release.sh list <root>
+#   remote-release.sh prepare <root>
 #
 # Layout under <root>:
 #   releases/<id>/            served files (no manifest, no json)
@@ -261,5 +262,7 @@ case "$sub" in
     activate) cmd_activate "$@" ;;
     rollback) cmd_rollback "$@" ;;
     list)     cmd_list "$@" ;;
-    *) die "usage: remote-release.sh activate <root> <id> <keep> | rollback <root> [<id>] | list <root>" ;;
+    # Run by deploy.ps1 before uploading: check_root creates releases/ on a fresh root.
+    prepare)  check_root "${1:-}"; echo "prepared $rel" ;;
+    *) die "usage: remote-release.sh activate <root> <id> <keep> | rollback <root> [<id>] | list <root> | prepare <root>" ;;
 esac
