@@ -152,7 +152,9 @@ cmd_activate() {
 
     rm -rf "$staging"
     mkdir "$staging"
-    tar -xf "$up_tar" -C "$staging" || abort_staging "tar extraction failed"
+    # -m: stamp with this host's clock; list_ids orders releases by mtime and the
+    # deploying machine's clock may be skewed.
+    tar -m -xf "$up_tar" -C "$staging" || abort_staging "tar extraction failed"
 
     [ -f "$staging/index.html" ] || abort_staging "index.html missing from release $id"
     if [ -n "$(find "$staging" ! -type f ! -type d -print -quit)" ]; then
