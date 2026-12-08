@@ -178,24 +178,25 @@ and `PRESET_WEIGHTS`.
 
 ### Host
 
-The site is served by a native Caddy (user `caddy`, no container) on the SSD Nodes VPS,
-reached through the OpenSSH alias `ssdnodes` in `~/.ssh/config` (pinned `known_hosts`;
-never `StrictHostKeyChecking=accept-new`). No origin IP is committed anywhere.
+The site is served by the cth.hosting gateway (Caddy in Docker) on the Contabo VPS, reached through
+the OpenSSH alias `contabo` in `~/.ssh/config` (pinned `known_hosts`; never
+`StrictHostKeyChecking=accept-new`). No origin IP is committed anywhere. It moved back from the SSD
+Nodes VPS on 2026-12-08 (that host's CPUs were too slow).
 
 | Item | Value |
 |------|-------|
-| SSH | `ssdnodes` alias, user `thron`, key-only; deploy uses `ssh`/`scp -o BatchMode=yes` |
-| Site root | `/var/www/archolith.dev` (owned by `thron`, 755) |
-| Served path | `/var/www/archolith.dev/current`, a relative symlink to `releases/<id>` |
+| SSH | `contabo` alias, user `thron`, key-only; deploy uses `ssh`/`scp -o BatchMode=yes` |
+| Site root | `/var/www/html/releases/archolith.dev` (owned by `thron`, 755) |
+| Served path | `current`, a relative symlink to `releases/<id>`; the gateway mounts `/var/www/html` read-only as `/srv/static` and serves `/srv/static/releases/archolith.dev/current` (cth.hosting `gateway/sites.d/04-archolith.dev.caddy`) |
 | DNS | Cloudflare, proxied (orange cloud) |
-| TLS | Cloudflare Origin CA certificate on Caddy. It is not publicly trusted, so it works only while the record stays proxied; grey-clouding the record breaks https for visitors. Cloudflare SSL mode: Full (strict) |
+| TLS | Let's Encrypt certificate issued by the gateway's Caddy; Cloudflare SSL mode: Full (strict) |
 | Cache | `?v=` query strings on hero JS/CSS; Caddy sets `Cache-Control` on assets and fonts |
-| Old copy | Contabo yawn VPS, `/var/www/html/archolith-dev`, served by the cth.hosting gateway. Kept frozen as the DNS rollback target: repoint the Cloudflare A record at it to fall back. Do not deploy to it any more |
+| Old copies | `/var/www/html/archolith-dev` on Contabo (pre-2026-12-06 flat copy) and the SSD Nodes release tree, kept until SSD Nodes is cancelled. Do not deploy to either |
 
 ### Release layout
 
 ```
-/var/www/archolith.dev/
+/var/www/html/releases/archolith.dev/
   current -> releases/<id>      served by Caddy
   releases/<id>/                the site files only
   releases/<id>.files           sha256 manifest (never served)
@@ -217,7 +218,7 @@ The release id is the short commit; a deploy with `-AllowDirty` on a dirty tree 
 .\scripts\deploy.ps1 -Rollback -To <id>   # to a specific release (also rolls forward)
 ```
 
-Parameters: `-Target ssdnodes`, `-SiteRoot /var/www/archolith.dev`, `-Keep 5` (minimum 2).
+Parameters: `-Target contabo`, `-SiteRoot /var/www/html/releases/archolith.dev`, `-Keep 5` (minimum 2).
 
 ### How a deploy works
 
@@ -226,7 +227,7 @@ Parameters: `-Target ssdnodes`, `-SiteRoot /var/www/archolith.dev`, `-Keep 5` (m
    with the Windows `tar.exe`.
 2. `scp` uploads the tar, manifest and record into `releases/` as `.upload-<id>.*`.
 3. `scripts/remote-release.sh activate <root> <id> <keep>` is streamed to
-   `ssh ssdnodes bash -s -- ...` on stdin as LF bytes. Under `flock`, it extracts into
+   `ssh contabo bash -s -- ...` on stdin as LF bytes. Under `flock`, it extracts into
    `releases/<id>.staging`, requires `index.html`, checks every sha256 and that there are no extra
    or non-regular files, sets 755/644, renames to `releases/<id>`, and flips `current` with
    `ln -s` + `mv -T` (atomic).

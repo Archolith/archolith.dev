@@ -55,7 +55,7 @@ Files are served by Caddy on a VPS from an atomic `current` release symlink. See
 
 Deploy is git-first by default: commit the site change, push it, then copy the static payload.
 
-The deploy host is an OpenSSH alias (`ssdnodes`) in your own `~/.ssh/config`; no address is kept in this public repo.
+The deploy host is an OpenSSH alias (`contabo`) in your own `~/.ssh/config`; no address is kept in this public repo.
 
 ```powershell
 .\scripts\deploy.ps1 -PlanOnly
@@ -64,7 +64,7 @@ The deploy host is an OpenSSH alias (`ssdnodes`) in your own `~/.ssh/config`; no
 .\scripts\deploy.ps1 -Rollback
 ```
 
-The script refuses to deploy a dirty working tree unless `-AllowDirty` is passed for an intentional test deploy. It copies `index.html`, `privacy.html`, `robots.txt`, `sitemap.xml`, `og-image.png`, favicons, fonts, hero assets, and logos into a new release under `/var/www/archolith.dev/releases/`, verifies it, then switches `current` atomically (auto-reverting if the check fails).
+The script refuses to deploy a dirty working tree unless `-AllowDirty` is passed for an intentional test deploy. It copies `index.html`, `privacy.html`, `robots.txt`, `sitemap.xml`, `og-image.png`, favicons, fonts, hero assets, and logos into a new release under `/var/www/html/releases/archolith.dev/releases/`, verifies it, then switches `current` atomically (auto-reverting if the check fails).
 
 Hero JS/CSS references use a date-based `?v=` cache-busting value. Bump that value in `index.html` whenever launch-visible hero assets change.
 

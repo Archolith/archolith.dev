@@ -13,8 +13,8 @@ Requires the OpenSSH alias in ~/.ssh/config (pinned known_hosts). ssh/scp run wi
 BatchMode=yes and never accept new host keys.
 #>
 param(
-    [string]$Target = "ssdnodes",
-    [string]$SiteRoot = "/var/www/archolith.dev",
+    [string]$Target = "contabo",
+    [string]$SiteRoot = "/var/www/html/releases/archolith.dev",
     [ValidateRange(2, 1000)]
     [int]$Keep = 5,
     [switch]$PlanOnly,

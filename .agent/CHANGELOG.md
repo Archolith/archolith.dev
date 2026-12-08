@@ -1,5 +1,12 @@
 # Changelog — archolith.dev
 
+## 2026-12-08 — Deploys go to Contabo again
+
+- `scripts/deploy.ps1` defaults: `-Target contabo`, `-SiteRoot /var/www/html/releases/archolith.dev`. The release
+  tree (current `bd5e22f`) was copied from SSD Nodes unchanged and the Cloudflare A record moved back to Contabo;
+  the cth.hosting gateway serves `/srv/static/releases/archolith.dev/current` (cth.hosting 503f196). Why: SSD Nodes
+  vCPUs measured about 1/10 desktop speed. `-List` verified against Contabo; live content byte-identical.
+
 ## 2026-12-06 — Atomic release deploy to the SSD Nodes host
 
 - `scripts/deploy.ps1` rewritten: builds the payload, a tar, a per-file sha256 manifest and a JSON
