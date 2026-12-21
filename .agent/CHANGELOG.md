@@ -1,5 +1,9 @@
 # Changelog — archolith.dev
 
+## 2026-12-08 — Deploys go to the OVH host
+
+- `scripts/deploy.ps1` default `-Target` is now `ovh` (was `contabo`), changed later the same day as the entry below.
+
 ## 2026-12-08 — Deploys go to Contabo again
 
 - `scripts/deploy.ps1` defaults: `-Target contabo`, `-SiteRoot /var/www/html/releases/archolith.dev`. The release

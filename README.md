@@ -55,7 +55,7 @@ Files are served by Caddy on a VPS from an atomic `current` release symlink. See
 
 Deploy is git-first by default: commit the site change, push it, then copy the static payload.
 
-The deploy host is an OpenSSH alias (`contabo`) in your own `~/.ssh/config`; no address is kept in this public repo.
+The deploy host is an OpenSSH alias (`ovh`) in your own `~/.ssh/config`; no address is kept in this public repo.
 
 ```powershell
 .\scripts\deploy.ps1 -PlanOnly

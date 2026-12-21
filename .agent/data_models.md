@@ -2,18 +2,6 @@
 
 This is a static HTML/CSS/JS site with no database, no API, and no server-side state. The "data models" are the JavaScript data structures that drive the interactive components.
 
-## Logo Data (inline in index.html)
-
-```javascript
-var logos = {
-  k8:      { short: "K8",  label: "K8 · dropping keystone",    path: "logos/01-k8-dropping-keystone.svg" },
-  k2:      { short: "K2",  label: "K2 · minimal keystone",     path: "logos/02-k2-minimal-keystone.svg" },
-  k1:      { short: "K1",  label: "K1 · classic keystone",     path: "logos/03-k1-classic-keystone.svg" },
-  doorway: { short: "D4",  label: "D4 · doorway",             path: "logos/04-doorway.svg" },
-  strata:  { short: "S5",  label: "S5 · strata column",       path: "logos/05-strata-column.svg" },
-};
-```
-
 ## Slice Definitions (`hero/sliceDefinitions.js`)
 
 Defines the geological strata layers used in the scroll-excavation hero. **One slice per menhir layer**, ordered shallow → deep. Each slice has:

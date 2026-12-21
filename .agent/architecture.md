@@ -29,7 +29,7 @@ The hero section features an interactive scroll-excavation animation built with 
 ```
 User loads index.html
 │
-├── CSS loaded: inline styles + hero/archolith-hero.css?v=20260707a + fonts/fonts.css (self-hosted)
+├── CSS loaded: inline styles + hero/archolith-hero.css?v=20261129a + fonts/fonts.css (self-hosted)
 ├── Nav logo SVG preloaded via <link rel="preload">
 ├── Hero JS deferred (preserves execution order):
 │   ├── sliceDefinitions.js → layer definitions (name, depth, measure)
@@ -92,7 +92,7 @@ Measured with Lighthouse 13.4.0 against `http://127.0.0.1:8765/` using the defau
 ### Remaining Optimization Opportunities
 
 - **Inline critical CSS** — extract nav + hero first-paint CSS into `<style>` in `<head>` (already partially done — inline `<style>` block exists)
-- **Cache-busting query strings** — hero JS/CSS uses `?v=20260707a` to avoid Cloudflare/browser cache staleness on launch updates; bump the value whenever launch-visible hero assets change
+- **Cache-busting query strings** — hero JS/CSS uses `?v=20261129a` to avoid Cloudflare/browser cache staleness on launch updates; bump the value whenever launch-visible hero assets change
 - **Reduced motion** — `prefers-reduced-motion: reduce` disables scroll/key-driven hero motion and presents the strata as a static layout
 - **Production performance check** — rerun Lighthouse/PageSpeed against the deployed Cloudflare URL after the next deploy; current numbers are local-lab only
 - **Mobile CLS polish** — current CLS 0.072 is good, but the remaining shift is from the mobile JS-mounted hero replacing the reserved root
@@ -121,10 +121,6 @@ The site uses **S5** in the nav and hero. The 5 SVG logo candidates are ranked i
 
 Logo exploration variants and utility HTML files were archived outside the public `archolith.dev` repo on 2026-07-07.
 
-### Logo Switcher
-
-Client-side logo switcher in `index.html`. Toggles `data-logo` attribute on `<body>`, swaps nav logo and hero logo `src`, updates active button state. 5 options: k8, k2, k1, doorway, strata.
-
 ### Type System Switcher
 
 Three typography presets toggled via `data-type` attribute on `<body>`:
@@ -137,7 +133,7 @@ Three typography presets toggled via `data-type` attribute on `<body>`:
 The public body content is wrapped in `<main id="main" tabindex="-1">`, with a keyboard-visible skip link before the fixed nav.
 
 1. **Hero** — Scroll-excavation strata animation
-2. **01 Problem** — "The broken model" — cold-start memory loss stats
+2. **01 Problem** — cold-start memory loss stats
 3. **02 Mechanism** — 5-step memory pipeline (ingest → extract → anchor → recall → lifecycle)
 4. **03 Lifecycle** — Session / Active / Compressed / Deleted state cells; automatic expiry is off, deletion is manual
 5. **04 Ranking** — Scoring formula, up to four signals beyond similarity, and the five preset weightings
@@ -178,14 +174,14 @@ and `PRESET_WEIGHTS`.
 
 ### Host
 
-The site is served by the cth.hosting gateway (Caddy in Docker) on the Contabo VPS, reached through
-the OpenSSH alias `contabo` in `~/.ssh/config` (pinned `known_hosts`; never
-`StrictHostKeyChecking=accept-new`). No origin IP is committed anywhere. It moved back from the SSD
-Nodes VPS on 2026-12-08 (that host's CPUs were too slow).
+The site is served by the cth.hosting gateway (Caddy in Docker), reached through
+the OpenSSH alias `ovh` in `~/.ssh/config` (pinned `known_hosts`; never
+`StrictHostKeyChecking=accept-new`). History: SSD Nodes from 2026-12-06, back to Contabo on
+2026-12-08 because the SSD Nodes CPUs were too slow, then OVH later that day.
 
 | Item | Value |
 |------|-------|
-| SSH | `contabo` alias, user `thron`, key-only; deploy uses `ssh`/`scp -o BatchMode=yes` |
+| SSH | `ovh` alias, user `thron`, key-only; deploy uses `ssh`/`scp -o BatchMode=yes` |
 | Site root | `/var/www/html/releases/archolith.dev` (owned by `thron`, 755) |
 | Served path | `current`, a relative symlink to `releases/<id>`; the gateway mounts `/var/www/html` read-only as `/srv/static` and serves `/srv/static/releases/archolith.dev/current` (cth.hosting `gateway/sites.d/04-archolith.dev.caddy`) |
 | DNS | Cloudflare, proxied (orange cloud) |
@@ -218,7 +214,7 @@ The release id is the short commit; a deploy with `-AllowDirty` on a dirty tree 
 .\scripts\deploy.ps1 -Rollback -To <id>   # to a specific release (also rolls forward)
 ```
 
-Parameters: `-Target contabo`, `-SiteRoot /var/www/html/releases/archolith.dev`, `-Keep 5` (minimum 2).
+Parameters: `-Target ovh`, `-SiteRoot /var/www/html/releases/archolith.dev`, `-Keep 5` (minimum 2).
 
 ### How a deploy works
 
@@ -227,7 +223,7 @@ Parameters: `-Target contabo`, `-SiteRoot /var/www/html/releases/archolith.dev`,
    with the Windows `tar.exe`.
 2. `scp` uploads the tar, manifest and record into `releases/` as `.upload-<id>.*`.
 3. `scripts/remote-release.sh activate <root> <id> <keep>` is streamed to
-   `ssh contabo bash -s -- ...` on stdin as LF bytes. Under `flock`, it extracts into
+   `ssh ovh bash -s -- ...` on stdin as LF bytes. Under `flock`, it extracts into
    `releases/<id>.staging`, requires `index.html`, checks every sha256 and that there are no extra
    or non-regular files, sets 755/644, renames to `releases/<id>`, and flips `current` with
    `ln -s` + `mv -T` (atomic).
@@ -253,15 +249,14 @@ the Caddy curl step and exists for that test alone.
 
 ### Cloudflare Cache Notes
 
-- Hero JS/CSS references include `?v=20260707a`; bump this value when changing launch-visible hero assets.
+- Hero JS/CSS references include `?v=20261129a`; bump this value when changing launch-visible hero assets.
 - Cloudflare caches JS/CSS aggressively. If a file changes without a query-string bump, purge the CF cache or wait for revalidation.
 - Caddy ETag changes on file update, but CF may serve stale content until revalidation.
 
 ### Pre-Launch State
 
 - Public links point to Archolith org/repo/license/privacy targets where available
-- Quickstart section hidden via `display:none`
-- First-run instructions are not ready; do not restore "Run it" / "Quickstart" prompts until they are launch-safe
+- The quickstart/install commands are live in the 08 Install section (`python -m pip install archolith-menhir`, `menhir up`, stdio client registration)
 
 ## External Dependencies
 

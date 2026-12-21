@@ -36,7 +36,7 @@ No build step, no framework, no dependencies. Just HTML, CSS, and vanilla JavaSc
 ## Project-Specific Notes
 
 - This is a **static marketing site** — single `index.html` with hand-written CSS and vanilla JS.
-- Deployment target: atomic releases on the Contabo VPS, behind Cloudflare proxy (moved back from SSD Nodes 2026-12-08). Do not commit the origin IP; `scripts/deploy.ps1` reaches it through the `contabo` OpenSSH alias. Details: `.agent/README.md` and `.agent/architecture.md`.
+- Deployment target: atomic releases on the OVH server, behind Cloudflare proxy (moved there 2026-12-08). Do not commit the origin IP; `scripts/deploy.ps1` reaches it through the `ovh` OpenSSH alias. Details: `.agent/README.md` and `.agent/architecture.md`.
 - The hero animation (`hero/`) is the signature visual — scroll-excavation strata bands.
 - Logo candidates are ranked in `logos/README.md`. The site's mark is S5 (`05-strata-column.svg`), shown in the nav and hero.
 - The site covers `menhir` only. Other Archolith projects stay off it until they are ready.

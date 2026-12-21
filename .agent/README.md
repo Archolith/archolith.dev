@@ -13,7 +13,7 @@ Start here, then read only the files below that the task needs; do not preload t
 
 ## Deployment
 
-The site is deployed as atomic releases to the Contabo VPS (ssh alias `contabo`, the cth.hosting gateway serving `/var/www/html/releases/archolith.dev/current`) with `scripts/deploy.ps1` (`-PlanOnly`, `-List`, `-Rollback [-To <id>]`). Cloudflare stays proxied. Moved back from SSD Nodes on 2026-12-08. See `architecture.md` → Deployment for the layout, verification and rollback details.
+The site is deployed as atomic releases to the OVH server (ssh alias `ovh`, the cth.hosting gateway serving `/var/www/html/releases/archolith.dev/current`) with `scripts/deploy.ps1` (`-PlanOnly`, `-List`, `-Rollback [-To <id>]`). Cloudflare stays proxied. Moved to OVH on 2026-12-08. See `architecture.md` → Deployment for the layout, verification and rollback details.
 
 ## Maintenance Rules
 
